@@ -48,6 +48,7 @@ Kindify labels an Arabic comment as **Safe (0)** or **Toxic (1)**. The repo has:
 
 | Path | Contents |
 |---|---|
+| `Milestone3_Report.docx` | M3 report: preprocessing, research questions, requirement coverage, limitations, references |
 | `Milestone2_Notebook.ipynb` | M2: data cleaning, LR / SVM / MARBERTv2, augmentation and balancing, error analysis |
 | `Milestone3_Notebook.ipynb` | M3: tuning of LR and SVM, representation comparison, held-out sources, final test, model export |
 | `Milestone3_Colab_MARBERT.ipynb` | Colab (GPU): extracts frozen MARBERTv2 sentence vectors for M3 |
