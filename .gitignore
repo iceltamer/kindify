@@ -1,8 +1,11 @@
 __pycache__/
 .ipynb_checkpoints/
+*.pyc
 # fine-tuned MARBERTv2 weights (~326 MB): not in git, see README
-kindify_m3/models/marbert_S4/
+milestone3/kindify_m3/models/marbert_S4/
 # cached embeddings and data
-kindify_m3/embeddings/
 *.npy
 *.parquet
+*.safetensors
+# presentations are kept out of the repo (owner's choice)
+*.pptx

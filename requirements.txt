@@ -10,6 +10,9 @@ transformers==5.24.0
 accelerate==1.16.0
 datasets==5.2.0
 gradio==6.33.0
+# demo translation (OPUS-MT)
+sentencepiece==0.2.3
+sacremoses==0.2.0
 matplotlib==3.11.2
 seaborn==0.13.2
 # Only for Milestone3_AraVec_local.py (run with Python 3.12; gensim 4.4.0 has no 3.14 wheel)

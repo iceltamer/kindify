@@ -1,7 +1,7 @@
 """Kindify: score Arabic texts with the three project models.
 
 - Logistic Regression and Linear SVM (Milestone 3): hybrid features = tuned word + char TF-IDF
-  plus frozen MARBERTv2 sentence vectors (mean of the last layer), loaded from kindify_m3/models/kindify_hybrid.joblib.
+  plus frozen MARBERTv2 sentence vectors (mean of the last layer), loaded from milestone3/kindify_m3/models/kindify_hybrid.joblib.
 - MARBERTv2 fine-tuned on S4 with Milestone 2's settings: folder marbert_S4. The Milestone 2 weights were not
   kept, so it is re-trained with Milestone3_Colab_MARBERT_finetune.ipynb, which also saves its threshold.
 
@@ -18,8 +18,8 @@ import torch
 from scipy import sparse
 
 HERE = Path(__file__).resolve().parent
-MODEL_FILE = HERE / "kindify_m3" / "models" / "kindify_hybrid.joblib"
-FT_DIRS = [HERE / "kindify_m3" / "models" / "marbert_S4", Path.home() / "kindify_cache" / "marbert_S4"]
+MODEL_FILE = HERE / "milestone3" / "kindify_m3" / "models" / "kindify_hybrid.joblib"
+FT_DIRS = [HERE / "milestone3" / "kindify_m3" / "models" / "marbert_S4", Path.home() / "kindify_cache" / "marbert_S4"]
 MARBERT_FT_THRESHOLD = 0.7778909802436829     # Milestone 2 metadata.json, "MARBERTv2|S4|42"
 
 
