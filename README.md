@@ -113,8 +113,7 @@ Every reported score comes from the models alone.
 - **Unseen sources:** scores drop on sources not seen in training, mostly through lower recall.
 - **Test set reuse:** the test set was also scored once in Milestone 2. No Milestone 3 choice used it, but it is not a fully fresh test.
 - **Translation:** it can change slang or tone, so check the converted text the demo shows.
-- **Retrained weights:** the Milestone 2 fine-tuned MARBERTv2 weights were lost and re-trained with the same settings (test F1 0.7645 now vs 0.7641 then).
-
+ 
 ---
 
 ## Author
