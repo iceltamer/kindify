@@ -36,7 +36,12 @@ No Safe comment receives an overall "Toxic" answer.
 ## 3. Retraining MARBERTv2
 **Why:** HAYAA labels most threats and indirect insults as Safe, so MARBERTv2 learned to let them pass. The demo layer cannot change that; only training can.
 
-**New data** (`data/`, local only: it is not in the repo)
+**New data** (`data/`). Only our own pairs are in the repo: `data/pairs_all.csv` (every sentence with its label, category, dialect and split) and the 10 batch files `data/pairs_b*.py` they are built from (`scripts/build_pairs.py`). The other files stay local, because they hold other datasets' text:
+- `osact5_new.csv`: rebuild with `scripts/build_osact5.py`, which downloads OSACT5 from Hugging Face (it needs the cleaned HAYAA data to remove overlaps);
+- `j8_relabel.csv` and `hayaa_exclude.csv`: HAYAA training rows with their new labels (from `scripts/j8_v2.py`).
+The training scripts (`j11a_lr.py`, `j11_marbert.py`) read all four files, so a full rerun needs these local files too. The relabels came from a manual review and can't be rebuilt automatically; their counts and rules are described below.
+
+What the new data contains:
 - **494 toxic/safe pairs** (988 sentences) in Egyptian and other dialects. Each pair uses the same words with opposite meaning (a threat against a person vs. the same words about an object), so the model has to learn meaning. Drafts with character 3-gram similarity ≥ 0.35 to any suite case were rejected. Split by idea group: 70% train, 15% validation, **15% held-out test**.
 - **90 HAYAA training rows** matching strict threat patterns, relabelled with an agreed definition: 60 Toxic, 29 Safe, 1 dropped.
 - **4,929 OSACT5 tweets** with emojis, which HAYAA lacks; Twitter placeholders (`URL`, `@USER`) removed.
