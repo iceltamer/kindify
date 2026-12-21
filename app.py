@@ -21,9 +21,9 @@ from kindify_predict import Kindify, prep
 BASE = Path(__file__).resolve().parent
 LOGO = BASE / "assets" / "kindify_logo.png"
 
-# Test-set Toxic F1 (99,759 texts): Phase F of Milestone3_Notebook.ipynb and the MARBERTv2 re-training record.
+# Test-set Toxic F1 (99,759 texts): Phase F of Milestone3_Notebook.ipynb for LR/SVM; J12 (log step 106) for MARBERTv2 (J11).
 MODELS = {
-    "MARBERTv2": ("MARBERTv2", "Primary fine-tuned transformer", 0.765),
+    "MARBERTv2": ("MARBERTv2", "Primary fine-tuned transformer, retrained in Phase J", 0.757),
     "LR": ("Logistic Regression", "Hybrid TF-IDF + MARBERTv2 vectors", 0.736),
     "SVM": ("Linear SVM", "Hybrid TF-IDF + MARBERTv2 vectors", 0.734),
 }
@@ -170,7 +170,9 @@ def classify(text):
         return banner("Unsupported", "Nothing left to classify after translation.")
     try:
         k = get_predictor()
-        results = k.predict([sent])[0]
+        # MARBERTv2 (J11) was trained with emojis, so it gets the text with emojis kept (J12 evaluated it this way).
+        ft_sent = X.normalize(text, keep_emoji=True) if not kind else sent
+        results = k.predict([sent], ft_texts=[ft_sent])[0]
     except Exception as exc:
         return f"<div class='kf-empty'>The models could not process this input: {html.escape(str(exc))}</div>"
 
@@ -182,7 +184,7 @@ def classify(text):
                        f"<br>{html.escape(sent)}</div>")
     cards = "".join(card(key, results[key], word_signals(k, key, sent, results[key]["toxic"]))
                     for key in ORDER if key in results)
-    missing = ("<p class='kf-note'>The fine-tuned MARBERTv2 checkpoint (marbert_S4) was not found, so only LR and SVM are shown.</p>"
+    missing = ("<p class='kf-note'>No fine-tuned MARBERTv2 checkpoint (marbert_j11 or marbert_S4) was found, so only LR and SVM are shown.</p>"
                if "MARBERTv2" not in results else "")
     return banner(title, detail) + translation + f"<div class='kf-grid'>{cards}</div>" + missing + NOTE
 
@@ -202,6 +204,8 @@ with gr.Blocks(title="Kindify | Arabic Dialect Classifier") as demo:
 - **Toxic:** The wording may be insulting or hurtful.
 - **Context-dependent:** The models disagree or the score is close to the threshold, so the situation could change the meaning. Emoji-only input is also shown as Context-dependent.
 - **Unsupported:** There are no real words to check (only symbols, numbers, a link or one repeated letter).
+
+MARBERTv2 was retrained after Milestone 3 (Phase J) with extra examples of threats and indirect insults. It now catches far more of them, while its F1 on the HAYAA test set changed only from 0.764 to 0.757.
 
 Words can be tricky: dialect and context matter. Treat the result as a helpful signal, not a final verdict.
 
@@ -229,7 +233,7 @@ Messages are analyzed on this computer. Model files may download the first time 
                 "Each model compares its score with its validation threshold. The overall result is Toxic or Safe when "
                 f"all three models agree and MARBERTv2's score is not within {X.CONTEXT_BAND} of its threshold; otherwise it "
                 "is Context-dependent. Before the models, the text is cleaned the way HAYAA's training text already is "
-                "(no diacritics, tatweel, stretched letters, emojis or invisible characters). English is translated with "
+                "(no diacritics, tatweel, stretched letters, emojis or invisible characters); MARBERTv2 keeps emojis, because its retraining data had them. English is translated with "
                 "OPUS-MT (Helsinki-NLP/opus-mt-en-ar) and Franco-Arabic is converted with a number-to-letter converter and "
                 "a word list. Translation can change slang and local meaning, so review the converted text before relying on a result.")
 

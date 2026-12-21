@@ -25,12 +25,18 @@ CONTEXT_BAND = 0.15        # MARBERTv2 score within this distance of its thresho
 
 
 # ------------------------------------------------------------------ normalize
-def normalize(text):
+_SPACED_LETTERS = re.compile(f"(?<!\\S)(?:[{AR}] +){{2,}}[{AR}](?!\\S)")
+
+
+def normalize(text, keep_emoji=False):
+    """keep_emoji=True is for the retrained MARBERTv2 (J10b), which was trained on emoji tweets."""
     x = unicodedata.normalize("NFKC", str(text))            # presentation forms (ﻏﺒﻲ), full-width Latin (Ｇｈｂｙ)
     x = _INVISIBLE.sub("", x)
     x = _DIACRITICS_TATWEEL.sub("", x)
-    x = _EMOJI.sub(" ", x)
+    if not keep_emoji:
+        x = _EMOJI.sub(" ", x)
     x = re.sub(f"(?<=[{AR}])[.·_\\-](?=[{AR}])", "", x)      # غ.ب.ي -> غبي
+    x = _SPACED_LETTERS.sub(lambda m: m.group().replace(" ", ""), x)   # غ ب ي -> غبي (3+ single letters)
     x = re.sub("ه{3,}", "هه", x)                              # laughter kept as هه
     x = re.sub(f"([{AR}])\\1{{2,}}", r"\1", x)                # stretched letters: 3+ -> 1
     x = re.sub(r"([A-Za-z])\1{2,}", r"\1", x)                 # entaaa -> enta
@@ -90,6 +96,22 @@ FRANCO_WORDS = {
     "malaksh": "ملكش", "ghaby": "غبي", "ghabi": "غبي", "8aby": "غبي", "7mar": "حمار", "7omar": "حمار",
     "kalb": "كلب", "7ayawan": "حيوان", "zbala": "زبالة", "5ara": "خرا", "fashel": "فاشل", "5ayeb": "خايب",
     "3abeet": "عبيط", "ahbal": "اهبل", "a7bal": "اهبل", "wesekh": "وسخ", "7a2eer": "حقير", "amal": "امل",
+    # J10b: more general everyday words (Egyptian, Levantine, Gulf); chosen without looking at the test suite
+    "ahlan": "اهلا", "marhaba": "مرحبا", "salam": "سلام", "ezayak": "ازيك", "ezayek": "ازيك", "keefak": "كيفك",
+    "kifak": "كيفك", "kefik": "كيفك", "shlonak": "شلونك", "wallahi": "والله", "wallah": "والله", "inshallah": "انشاءالله",
+    "mashallah": "ماشاءالله", "yalla": "يلا", "khalas": "خلاص", "5alas": "خلاص", "ma3lesh": "معلش", "m3lsh": "معلش",
+    "sa7": "صح", "sah": "صح", "ghalat": "غلط", "8alat": "غلط", "kteer": "كتير", "ktir": "كتير", "shwaya": "شوية",
+    "shway": "شوي", "abadan": "ابدا", "dayman": "دايما", "lessa": "لسه", "lesa": "لسه", "ba2a": "بقى", "kan": "كان",
+    "kanet": "كانت", "hayb2a": "هيبقى", "momken": "ممكن", "momkn": "ممكن", "badi": "بدي", "baddi": "بدي",
+    "abi": "ابي", "ab8a": "ابغى", "abgha": "ابغى", "3arif": "عارف", "shoof": "شوف", "shouf": "شوف", 
+    "esma3": "اسمع", "2olt": "قلت", "2oltlak": "قلتلك", "bet2ol": "بتقول", "bey2ool": "بيقول", "e3mel": "اعمل",
+    "ra7": "راح", "rayeh": "رايح", "geet": "جيت", "akl": "اكل",
+    "shoghl": "شغل", "beit": "بيت", "bait": "بيت", "madrasa": "مدرسة", "game3a": "جامعة", "sa7by": "صاحبي",
+    "sa7bti": "صاحبتي", "ommak": "امك", "abook": "ابوك", "akhoya": "اخويا", "o5ty": "اختي", "ragel": "راجل",
+    "rgala": "رجالة", "banat": "بنات", "wlad": "ولاد", 
+    "3eib": "عيب", "7aram": "حرام", "ya3ni": "يعني", "yaany": "يعني", "tayeb": "طيب", "tyb": "طيب",
+    "msh3aref": "مش عارف", "zay": "زي", "zai": "زي", "henak": "هناك", "hena": "هنا", 
+    "kalam": "كلام", "ra2y": "رأي", "so2al": "سؤال", "moshkela": "مشكلة", "sebny": "سيبني", "seebak": "سيبك",
 }
 # Character rules, longest first (Egyptian conventions: 3=ع, 7=ح, 5=خ, 2=ء, 8=غ, 9=ق, g=ج).
 _CHARS = [("sh", "ش"), ("ch", "ش"), ("kh", "خ"), ("gh", "غ"), ("th", "ث"), ("dh", "ذ"), ("ee", "ي"), ("oo", "و"),

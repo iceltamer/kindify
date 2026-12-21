@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 # fine-tuned MARBERTv2 weights (~326 MB): not in git, see README
 milestone3/kindify_m3/models/marbert_S4/
+retraining/j11_out/marbert_j11/
 # cached embeddings and data
 *.npy
 *.parquet

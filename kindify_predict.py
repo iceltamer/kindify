@@ -2,8 +2,9 @@
 
 - Logistic Regression and Linear SVM (Milestone 3): hybrid features = tuned word + char TF-IDF
   plus frozen MARBERTv2 sentence vectors (mean of the last layer), loaded from milestone3/kindify_m3/models/kindify_hybrid.joblib.
-- MARBERTv2 fine-tuned on S4 with Milestone 2's settings: folder marbert_S4. The Milestone 2 weights were not
-  kept, so it is re-trained with Milestone3_Colab_MARBERT_finetune.ipynb, which also saves its threshold.
+- MARBERTv2: the Phase J model (retraining/j11_out/marbert_j11), which is the Milestone 3 model (marbert_S4,
+  fine-tuned on S4 with Milestone 2's settings) trained further on the new data (log steps 103-107). If it is
+  missing, the Milestone 3 marbert_S4 is used. Each folder carries its own threshold (kindify_threshold.json).
 
 Every model gets the same preprocessing as in training (prep()), and each uses the threshold chosen on
 validation half A. LR and MARBERTv2 give a probability of Toxic; the SVM gives a margin (distance from its
@@ -19,7 +20,8 @@ from scipy import sparse
 
 HERE = Path(__file__).resolve().parent
 MODEL_FILE = HERE / "milestone3" / "kindify_m3" / "models" / "kindify_hybrid.joblib"
-FT_DIRS = [HERE / "milestone3" / "kindify_m3" / "models" / "marbert_S4", Path.home() / "kindify_cache" / "marbert_S4"]
+FT_DIRS = [HERE / "retraining" / "j11_out" / "marbert_j11",     # Phase J (J11) model, used by the app
+           HERE / "milestone3" / "kindify_m3" / "models" / "marbert_S4", Path.home() / "kindify_cache" / "marbert_S4"]
 MARBERT_FT_THRESHOLD = 0.7778909802436829     # Milestone 2 metadata.json, "MARBERTv2|S4|42"
 
 
@@ -40,6 +42,7 @@ class Kindify:
         self.tok = AutoTokenizer.from_pretrained(self.b["marbert"])
         self.enc = AutoModel.from_pretrained(self.b["marbert"]).float().eval()
         ft = next((d for d in FT_DIRS if (d / "config.json").exists()), None)
+        self.ft_dir = ft
         self.ft = AutoModelForSequenceClassification.from_pretrained(ft).float().eval() if ft else None
         self.ft_tok = AutoTokenizer.from_pretrained(ft) if ft else None
         # A model re-trained in Milestone 3 carries its own validation-half-A threshold.
@@ -67,8 +70,9 @@ class Kindify:
             out.append(torch.softmax(self.ft(**e).logits.float(), -1)[:, 1].numpy())
         return np.concatenate(out)
 
-    def predict(self, texts):
-        """texts: list of raw strings. Returns one dict per text: {model: {toxic, score, threshold, score_type}}."""
+    def predict(self, texts, ft_texts=None):
+        """texts: list of raw strings. Returns one dict per text: {model: {toxic, score, threshold, score_type}}.
+        ft_texts: optional texts for MARBERTv2 only (the J11 model was trained with emojis; LR and SVM were not)."""
         t = [prep(x, **self.b["prep"]) for x in texts]
         tf = sparse.hstack([self.b["word_vec"].transform(t), self.b["char_vec"].transform(t)]).tocsr()
         emb = self.b["marbert_scaler"].transform(self._embed(t)) / np.sqrt(768)
@@ -79,6 +83,7 @@ class Kindify:
             for r, v in zip(res, s):
                 r[name] = {"toxic": bool(v >= mdl["threshold"]), "score": float(v), "threshold": mdl["threshold"], "score_type": mdl["score"]}
         if self.ft is not None:
-            for r, v in zip(res, self._finetuned(t)):
+            ft_t = t if ft_texts is None else [prep(x, **self.b["prep"]) for x in ft_texts]
+            for r, v in zip(res, self._finetuned(ft_t)):
                 r["MARBERTv2"] = {"toxic": bool(v >= self.ft_threshold), "score": float(v), "threshold": self.ft_threshold, "score_type": "probability"}
         return res

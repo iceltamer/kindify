@@ -11,7 +11,9 @@ It is the course project for Natural Language Processing (C-AI424), built over t
 | **Models** | Logistic Regression and Linear SVM (classical); MARBERTv2 (fine-tuned transformer) |
 | **Best model** | MARBERTv2, test Toxic F1 **0.765** |
 | **Best classical model** | Hybrid LR (TF-IDF + frozen MARBERTv2 vectors), test Toxic F1 **0.736** |
+| **Retrained MARBERTv2** (used by the demo) | Catches 42% of held-out threats and indirect insults instead of 7%, with no new false alarms; test Toxic F1 **0.757** |
 | **Demo** | Gradio app: one comment in, three models' verdicts out, with an overall answer |
+| **Report and slides** | `reports/Kindify_Final_Report.docx` (the presentation is kept out of the repo) |
 
 ---
 
@@ -26,6 +28,7 @@ It is the course project for Natural Language Processing (C-AI424), built over t
 | M3 | Linear SVM, tuned | TF-IDF word 1–3 + char_wb 1–6 | 0.703 | 0.698–0.708 |
 | M3 | **Logistic Regression, tuned** | **Hybrid: TF-IDF + frozen MARBERTv2 vectors** | **0.736** | 0.732–0.741 |
 | M3 | Linear SVM, tuned | Hybrid: TF-IDF + frozen MARBERTv2 vectors | 0.734 | 0.730–0.739 |
+| After M3 | MARBERTv2, retrained on targeted data (demo model) | — | 0.757 | — |
 
 **Main findings**
 - **Hybrid features:** tuning the classical models and adding frozen MARBERTv2 sentence vectors gains about **+0.04 F1** over Milestone 2, positive in 100% of bootstrap resamples.
@@ -33,6 +36,7 @@ It is the course project for Natural Language Processing (C-AI424), built over t
 - **RQ1:** performance depends strongly on the data source. It drops by 0 to 0.26 F1 on sources not seen in training.
 - **RQ2:** letter normalization (ى→ي, ة→ه) neither helps nor hurts.
 - **Validation vs test:** every gap is ≤ 0.008, so choices made on validation hold on test.
+- **Retraining:** 494 targeted toxic/safe pairs raised held-out threats caught from 0% to 54% (all held-out Toxic 7% → 42%), with no Safe look-alike flagged and test F1 down 0.007. The goal of about 80% was not reached. See `retraining/`.
 
 ---
 
@@ -47,8 +51,8 @@ assets/                 Logo
 milestone1/             Problem, dataset, exploration, preprocessing (summary)
 milestone2/             Notebook + results: cleaning, LR / SVM / MARBERTv2, balancing, error analysis
 milestone3/             Notebooks + results + saved models: tuning, representations, held-out sources, final test
-retraining/             Extreme Testing Suite, demo-layer results, MARBERTv2 retraining (in progress)
-reports/                Final report
+retraining/             Extreme Testing Suite, demo-layer results, MARBERTv2 retraining and its results
+reports/                Final report (Milestones 1–3 and the retraining)
 ```
 
 Each folder has its own README with details.
@@ -67,7 +71,10 @@ Each folder has its own README with details.
    ```
    Then open http://127.0.0.1:7860.
    - **LR and SVM** work out of the box. The first run downloads `UBC-NLP/MARBERTv2` (for the sentence vectors) and `Helsinki-NLP/opus-mt-en-ar` (for English translation).
-   - **The fine-tuned MARBERTv2** needs its weights in `milestone3/kindify_m3/models/marbert_S4/` (about 326 MB, not in git). To create them, run `milestone3/Milestone3_Colab_MARBERT_finetune.ipynb` on Colab and copy the `marbert_S4` folder there. Without them, the demo shows LR and SVM only.
+   - **MARBERTv2** weights are not in git (about 326 MB each). The demo uses the first folder it finds:
+     1. `retraining/j11_out/marbert_j11/`: the retrained model. Create it with `retraining/J11_Colab.ipynb` (needs `marbert_S4` first; see `retraining/README.md`).
+     2. `milestone3/kindify_m3/models/marbert_S4/`: the Milestone 3 model. Create it with `milestone3/Milestone3_Colab_MARBERT_finetune.ipynb` on Colab.
+     Without either, the demo shows LR and SVM only.
 3. **Run the notebooks** from their own folder.
    - `milestone3/Milestone3_Notebook.ipynb` downloads HAYAA and caches intermediate results in `~/kindify_cache`.
    - The frozen MARBERTv2 and AraVec vectors come from the Colab notebook and the AraVec script. Place them in `~/kindify_cache/embeddings/`.
@@ -95,14 +102,14 @@ Before the models run, the text is:
 
 Every reported score comes from the models alone.
 
-**Effect, on the 140-case Extreme Testing Suite:** MARBERTv2 catches 26 of 58 Toxic comments instead of 16, and no Safe comment gets an overall "Toxic" answer. Details are in `retraining/`.
+**Effect, on the 140-case Extreme Testing Suite:** the demo layer raised MARBERTv2 from 16 to 26 of 58 Toxic comments caught, and the retrained MARBERTv2 to **42 of 58**, with no new false alarm. Details are in `retraining/`.
 
 ---
 
 ## Limitations
 
 - **Label disagreement:** HAYAA's sources disagree on what is toxic. For example, "فاشل" (failure) is labelled Toxic in only 44% of rows. In Milestone 2, 13 of 30 hand-checked errors were labelling disagreements.
-- **Missed toxicity:** HAYAA labels most threats and indirect insults as Safe, so the models often miss them. Retraining on targeted data is in progress (`retraining/`).
+- **Missed toxicity:** HAYAA labels most threats and indirect insults as Safe, so the models often miss them. Retraining on targeted data helped (7% → 42% caught on held-out sentences) but did not reach the 80% goal; idiomatic threats and dialects with few examples are still missed.
 - **Unseen sources:** scores drop on sources not seen in training, mostly through lower recall.
 - **Test set reuse:** the test set was also scored once in Milestone 2. No Milestone 3 choice used it, but it is not a fully fresh test.
 - **Translation:** it can change slang or tone, so check the converted text the demo shows.
