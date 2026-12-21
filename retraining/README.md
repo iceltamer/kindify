@@ -1,69 +1,85 @@
-# After Milestone 3: robustness testing and retraining
+# After Milestone 3: Stress Testing and Retraining MARBERTv2
 
-## 1. Extreme Testing Suite
-A hand-made set of **140 hard comments**, used only as a final check: never for training, thresholds or rules. It covers:
-- Egyptian indirect insults;
-- other dialects;
-- Franco-Arabic, English and code-switching;
-- disguised spelling;
-- emojis, negation and threats;
-- very short and very long texts;
-- nonsense input.
+A good test score can hide weak spots. This phase stress-tested the best model with deliberately hard comments, found what it misses and why, and retrained it on a small, targeted dataset under strict rules against leakage.
 
-| File | Contents |
-|---|---|
-| `scripts/extreme_suite.py` | The 140 cases with their expected answers |
-| `suite_results_before.csv` | Models on the raw text |
-| `suite_results_demo_layer.csv` | Models after the demo layer (cleaning and translation) |
+---
 
-## 2. Demo layer (`kindify_extras.py`, in the project root)
-This layer is **not part of the evaluated models**. It only prepares the input and summarises the three verdicts.
-- **Cleaning:** removes what HAYAA's training text never contains (diacritics, tatweel, stretched letters, emojis, invisible characters) and joins spaced-out letters ("غ ب ي" → "غبي"). Emojis can be kept for the retrained MARBERTv2.
-- **English → Arabic:** OPUS-MT. **Franco → Arabic:** number-to-letter rules and a word list.
-- **Answers:**
-  - **Unsupported** for input with no real words;
-  - **Context-dependent** when the models disagree, when the score is near the threshold, or for emoji-only input.
+## Research questions of this phase
 
-**Suite results, MARBERTv2 (100 Toxic/Safe cases):**
-
-| | Before | With the demo layer |
+| # | Question | Short answer |
 |---|---|---|
-| Correct | 58 | 64 |
-| Toxic caught | 16 of 58 | 26 of 58 |
+| Q7 | What does the best model still miss, and why? | Threats and indirect insults: HAYAA's labels taught it they are Safe; messy input also confused it |
+| Q8 | Can cleaning the input fix part of it, without retraining? | Partly: 16 → 26 of 58 toxic stress-test cases caught |
+| Q9 | Can a small targeted dataset fix the blind spot without hurting overall accuracy? | Partly: held-out threats and indirect insults caught 7% → 42%, no new false alarms, −0.007 F1. The goal of ~80% was not reached |
 
-No Safe comment receives an overall "Toxic" answer.
+---
+
+## 1. The stress test: Extreme Testing Suite
+
+A hand-made set of **140 hard comments** (`scripts/extreme_suite.py`): Egyptian indirect insults, sarcasm, other dialects, Franco-Arabic, English and code-switching, disguised spelling, negation, emojis and symbols, very short and very long texts, threats, and nonsense input. 100 cases have a clear Toxic/Safe answer (58 Toxic, 42 Safe).
+
+**Rule:** the suite is a final test only. It is never used for training, thresholds or rules.
+
+**First result:** MARBERTv2 never called a Safe comment Toxic, but caught only **16 of 58** toxic ones.
+
+### Diagnosis: two different causes
+1. **Input the model had never seen.** HAYAA's training text has no stretched letters, diacritics, invisible characters, Latin letters or emojis, so "غببببي", "enta 8aby" and "انت💀غبي" looked foreign.
+2. **What the labels taught.** HAYAA labels many threats and indirect insults Safe, so the model learned that they are acceptable. Only retraining can change this.
+
+## 2. The demo layer (`kindify_extras.py`, in the project root)
+
+The layer prepares the input and summarizes the verdicts. **It is not part of the evaluated models.**
+
+| Technique | What it does |
+|---|---|
+| Cleaning | Removes what HAYAA's text never contains: diacritics, tatweel, stretched letters, invisible characters; joins dotted or spaced-out letters ("غ ب ي" → "غبي"); keeps emojis for the retrained model |
+| Franco-Arabic → Arabic | Number-to-letter rules (3→ع, 7→ح, 5→خ, 8→غ …), vowel rules and a general word list |
+| English → Arabic | Local OPUS-MT model (`Helsinki-NLP/opus-mt-en-ar`) |
+| Input check | **Unsupported** for symbols, numbers, links or one repeated letter; emoji-only input is **Context-dependent** |
+| Overall answer | Toxic or Safe when the models agree; Context-dependent when they disagree or MARBERTv2 is within 0.15 of its threshold |
+
+**Effect (Q8):** MARBERTv2 correct 58 → 64 of 100; toxic caught 16 → 26 of 58; no Safe comment gets an overall Toxic answer (`suite_results_before.csv`, `suite_results_demo_layer.csv`).
 
 ## 3. Retraining MARBERTv2
-**Why:** HAYAA labels most threats and indirect insults as Safe, so MARBERTv2 learned to let them pass. The demo layer cannot change that; only training can.
 
-**New data** (`data/`). Only our own pairs are in the repo: `data/pairs_all.csv` (every sentence with its label, category, dialect and split) and the 10 batch files `data/pairs_b*.py` they are built from (`scripts/build_pairs.py`). The other files stay local, because they hold other datasets' text:
-- `osact5_new.csv`: rebuild with `scripts/build_osact5.py`, which downloads OSACT5 from Hugging Face (it needs the cleaned HAYAA data to remove overlaps);
-- `j8_relabel.csv` and `hayaa_exclude.csv`: HAYAA training rows with their new labels (from `scripts/j8_v2.py`).
-The training scripts (`j11a_lr.py`, `j11_marbert.py`) read all four files, so a full rerun needs these local files too. The relabels came from a manual review and can't be rebuilt automatically; their counts and rules are described below.
+### Why continued training, and not something else
+Eight options were compared: stop here, a word-list flag, a full retrain, continued training, a separate small model, a large language model as judge, large-model relabelling, and lowering the threshold. **Continued training of the existing model on targeted data** was chosen: the gap comes from *what* the model was taught, not *how much* it saw, so a small, focused dataset is the most direct fix and costs far less GPU time. A cheap test with the hybrid LR came first.
 
-What the new data contains:
-- **494 toxic/safe pairs** (988 sentences) in Egyptian and other dialects. Each pair uses the same words with opposite meaning (a threat against a person vs. the same words about an object), so the model has to learn meaning. Drafts with character 3-gram similarity ≥ 0.35 to any suite case were rejected. Split by idea group: 70% train, 15% validation, **15% held-out test**.
-- **90 HAYAA training rows** matching strict threat patterns, relabelled with an agreed definition: 60 Toxic, 29 Safe, 1 dropped.
-- **4,929 OSACT5 tweets** with emojis, which HAYAA lacks; Twitter placeholders (`URL`, `@USER`) removed.
-- **Leak checks:** nothing matches HAYAA's validation or test data; one HAYAA training row that duplicated a held-out test sentence was excluded.
+### The new data (`data/`)
 
-**Goals, fixed before training** (on the held-out pairs): about 80% of Toxic caught; at most 10% of Safe look-alikes called Toxic; HAYAA test F1 drop of at most 0.01.
+| Data | Size | Purpose |
+|---|---|---|
+| **Toxic/Safe pairs** (in the repo) | 494 pairs, 988 sentences | Each pair uses the same words with opposite meaning — a threat against a person vs the same words about an object, an insult vs a compliment — so the model must learn meaning, not single words. Egyptian (60%) and other dialects. |
+| HAYAA relabels (local) | 90 rows | Safe-labelled training rows matching strict threat patterns, relabelled under an agreed definition: 60 Toxic, 29 Safe, 1 dropped |
+| OSACT5 tweets (local) | 4,929 tweets | Arabic tweets with emojis, which HAYAA lacks |
 
-**Steps**
-1. **Cheap test (`scripts/j11a_lr.py`, `J11a_Colab.ipynb`):** the hybrid LR retrained with the new data. The refit reproduces the Milestone 3 scores exactly. Results: `kindify_j11a_results.csv`.
-2. **MARBERTv2 (`scripts/j11_marbert.py`, `J11_Colab.ipynb`; the run with its output: `J11_Colab_run.ipynb`):** the Milestone 3 model trained further on 48,839 rows: 40,000 HAYAA rows so it doesn't forget, the relabels, OSACT5 once, and the pairs ×5. Learning rate 1e-5, 2 epochs, epoch and threshold chosen on validation only. Output: `j11_out/` (the model folder `marbert_j11/` is not in git).
-3. **Evaluation (`scripts/j12_evaluate.py`):** one table and the suite run once. Results: `j12_table.csv`, `suite_results_j11.csv`, `j11_out/j11_pairs_test.csv` (every held-out sentence, before and after).
+`data/pairs_all.csv` lists every sentence with its label, category, dialect and split; the 10 `data/pairs_b*.py` files are the drafted batches it is built from (`scripts/build_pairs.py`). The other files stay local because they contain other datasets' text: rebuild OSACT5 with `scripts/build_osact5.py` (it downloads OSACT5 from Hugging Face); the relabels come from a manual review and cannot be rebuilt automatically. The training scripts read all four files.
 
-**Results** (held-out pairs: 73 Toxic, 73 Safe)
+### Safeguards against leakage and bias
+- **Away from the suite:** any draft with character 3-gram similarity ≥ 0.35 to a suite case was rejected.
+- **Away from HAYAA's test data:** no new sentence matches HAYAA's validation or test sets (same near-duplicate key as the cleaning). One HAYAA training row that duplicated a held-out test sentence was excluded.
+- **Held-out test:** pairs split by idea group (dialect versions of one idea stay together): 70% train, 15% validation, **15% test** (73 pairs).
+- **Goals fixed before training**, judged on the held-out pairs: about **80%** of Toxic caught; **≤ 10%** of Safe look-alikes called Toxic; HAYAA test F1 drop **≤ 0.01**.
+
+### Training steps
+| Step | Script | What |
+|---|---|---|
+| 1. Cheap test | `scripts/j11a_lr.py`, `J11a_Colab.ipynb` | Hybrid LR retrained with the new data. The refit reproduces the Milestone 3 scores exactly (max difference 2.7e-13). |
+| 2. MARBERTv2 | `scripts/j11_marbert.py`, `J11_Colab.ipynb` (run with output: `J11_Colab_run.ipynb`) | The Milestone 3 model trained further on 48,839 rows: 40,000 HAYAA rows so it does not forget, the relabels, OSACT5 once, and the pairs ×5 (only 694 sentences). Learning rate 1e-5, 2 epochs; epoch and threshold chosen on validation only. 8 minutes on a T4 GPU. |
+| 3. Evaluation | `scripts/j12_evaluate.py` | One table, and the suite run once (`j12_table.csv`, `suite_results_j11.csv`, `j11_out/j11_pairs_test.csv`) |
+
+## 4. Results
+
+**Held-out pairs** (73 Toxic, 73 Safe):
 
 | Model | HAYAA test F1 | Toxic caught | Threats | Indirect | Safe called Toxic |
 |---|---|---|---|---|---|
 | Hybrid LR, Milestone 3 | 0.736 | 7% | 0% | 11% | 0% |
 | Hybrid LR + new data | 0.731 | 33% | 36% | 31% | 4% |
 | MARBERTv2, Milestone 3 | 0.764 | 7% | 0% | 11% | 0% |
-| **MARBERTv2 retrained** | **0.757** | **42%** | **54%** | **36%** | **0%** |
+| **MARBERTv2, retrained** | **0.757** | **42%** | **54%** | **36%** | **0%** |
 
-**Suite, run once (MARBERTv2, 100 Toxic/Safe cases):**
+**Stress test, run once** (MARBERTv2, 100 cases):
 
 | | Milestone 3 model | Retrained |
 |---|---|---|
@@ -71,8 +87,27 @@ What the new data contains:
 | Correct, with the demo layer | 64 | **80** |
 | Toxic caught, with the demo layer | 26 of 58 | **42 of 58** |
 
-No new false alarm. Two of the three goals were met; the main one, about 80% caught, was not (42%). Still missed: idiomatic threats and dialects with few pairs (Iraqi, Moroccan). The plan chose about 200,000 HAYAA rows for retraining; 40,000 were used, and since the F1 change stayed inside its limit the model was kept.
-
-The demo now uses the retrained MARBERTv2; LR and SVM are still the Milestone 3 models.
+Threats went from 2 to 7 of 8, Egyptian indirect insults from 4 to 8 of 10. No new false alarm; one case got worse ("خرااا عليك" is now missed).
 
 ![Held-out Toxic caught, before and after](j12_caught.png)
+
+**Against the goals:** Safe called Toxic ≤ 10% ✅ · F1 drop ≤ 0.01 ✅ · about 80% caught ❌ (42%). Still missed: idiomatic threats ("نام وعينك مفتوحة") and dialects with few pairs (Iraqi, Moroccan). The demo now uses the retrained MARBERTv2; LR and SVM remain the Milestone 3 models.
+
+---
+
+## Challenges and how we solved them
+
+| Challenge | Why it mattered | Solution |
+|---|---|---|
+| A teammate's version trained MARBERTv2 on 84 suite cases | Test leakage: a perfect score that means nothing | Removed; strict rule that test data is never used for training, thresholds or rules |
+| Short English phrases came back from translation as repeated nonsense | Wrong text reached the models | Tested decoding settings; capitalize the fragment, add a full stop, decode greedily, clean the output |
+| The suite found a crash on presentation-form letters (ﻏﺒﻲ) | The demo failed on real input | Unicode NFKC normalization before counting letters |
+| Strict threat patterns matched only 90 HAYAA rows, and few were real threats | Relabelling could not carry the retraining | Raised the hand-written pairs from 300 to 500, making them the main lever |
+| First relabelling agreed with the owner on only 13 of 20 rows | Wrong labels would teach the wrong thing | Wrote down the definition with examples (a threat at a person is Toxic even as a joke; quoted verses are Safe), relabelled all 90 rows; second check 38/38 |
+| OSACT5 tweets carried Twitter placeholders (`URL`, `@USER`, `<LF>`) and are 39% offensive vs HAYAA's 21% | The model could learn "contains URL" as a shortcut to the label | Removed the placeholders, kept the emojis |
+| One held-out test sentence also sat in HAYAA's training data, labelled Safe | Leakage into the held-out test | Excluded that HAYAA row from retraining |
+| A swapped-label mistake in one batch of pairs | Toxic and Safe reversed | Caught by an automatic check and fixed |
+| The 8 GB laptop crashed scoring 100k rows with hybrid features | The cheap test could not finish | Scoring in chunks of 10,000 rows; run on Colab |
+| The plan named 200,000 HAYAA rows for retraining; 40,000 were used | A deviation from the plan | Reported openly: the F1 change stayed inside its limit, and more HAYAA rows would dilute the new examples, so the model was kept |
+
+**Lesson:** agree on the labelling definition, with examples, before labelling — not after.
