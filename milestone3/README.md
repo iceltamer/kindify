@@ -118,7 +118,6 @@ Strict normalization key · cross-split near-duplicate removal · conflicting-la
 | The notebook ran out of memory on an 8 GB laptop | Large TF-IDF matrices for 100k-row evaluation sets | Freed raw data after cleaning, used float32, and wrote each finished run to a `.jsonl` file so a crash never lost work | All experiments completed |
 | MARBERTv2 sentence vectors would take about 9 hours on CPU | Too slow to iterate | Computed on a Colab GPU; checked the downloaded files against fingerprints of the data | Identical vectors locally and on Colab |
 | AraVec download kept failing on Colab | A required embedding representation was missing | Computed AraVec locally, in its own Python 3.12 environment (gensim has no wheel for 3.14) | Four representations compared |
-| Milestone 2's fine-tuned MARBERTv2 weights were lost | No transformer for the demo | Retrained with Milestone 2's exact code and settings, after a fingerprint check of the data | Test F1 0.7645 vs 0.7641 before |
 | "Label mapping" was counted as a preprocessing step in Milestone 1 | It does not change the text | Replaced in the count by the operations the code really applies | 8 documented operations |
 | The demo crashed: "numpy() on Tensor that requires grad" | Gradio runs each request in its own thread | Inference wrapped in `torch.no_grad()` per call | Stable demo |
 | Many possible experiments, limited time | Risk of an unfinished milestone | Kept to the required scope; cancelled the training-size curve and a second error analysis | All required experiments delivered |
