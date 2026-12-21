@@ -99,7 +99,7 @@ Threats went from 2 to 7 of 8, Egyptian indirect insults from 4 to 8 of 10. No n
 
 | Challenge | Why it mattered | Solution |
 |---|---|---|
-| A teammate's version trained MARBERTv2 on 84 suite cases | Test leakage: a perfect score that means nothing | Removed; strict rule that test data is never used for training, thresholds or rules |
+| An earlier version trained MARBERTv2 on 84 suite cases | Test leakage: a perfect score that means nothing | Removed; strict rule that test data is never used for training, thresholds or rules |
 | Short English phrases came back from translation as repeated nonsense | Wrong text reached the models | Tested decoding settings; capitalize the fragment, add a full stop, decode greedily, clean the output |
 | The suite found a crash on presentation-form letters (ﻏﺒﻲ) | The demo failed on real input | Unicode NFKC normalization before counting letters |
 | Strict threat patterns matched only 90 HAYAA rows, and few were real threats | Relabelling could not carry the retraining | Raised the hand-written pairs from 300 to 500, making them the main lever |

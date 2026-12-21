@@ -12,7 +12,7 @@ Course project for **Natural Language Processing (C-AI424)**, built in three mil
 | **Best model** | Fine-tuned MARBERTv2, test Toxic F1 **0.764** (95% CI 0.760–0.769) |
 | **Best model without a GPU** | Hybrid Logistic Regression (TF-IDF + frozen MARBERTv2 vectors), test Toxic F1 **0.736** |
 | **Retrained MARBERTv2** (used by the demo) | Held-out threats and indirect insults caught: **7% → 42%**, no new false alarms, test F1 0.757 |
-| **Deliverables** | Gradio demo (`app.py`), notebooks, result tables, final report (`reports/`) |
+| **Deliverables** | Gradio demo (`app.py`), notebooks, result tables, final report and presentation (`reports/`) |
 
 ---
 
@@ -108,7 +108,7 @@ HAYAA (997,589)
 | No alef variants in HAYAA | RQ2 could not be tested as written | Counted every split; reworded RQ2 (M3) | RQ2 answered for ى→ي and ة→ه |
 | 8 GB laptop ran out of memory; MARBERTv2 vectors would take ~9 h on CPU | Experiments could not finish | Freed memory, float32, resumable runs; vectors on a Colab GPU, checked by fingerprint (M3) | All M3 experiments completed |
 | AraVec download kept failing on Colab | One required representation missing | Computed locally in a separate Python 3.12 environment (M3) | Four representations compared |
-| A teammate's version trained on the stress-test cases | Test leakage: perfect score, no learning | Removed; strict rule that test data is never used for training (after M3) | Honest evaluation |
+| An earlier version trained on the stress-test cases | Test leakage: perfect score, no learning | Removed; strict rule that test data is never used for training (after M3) | Honest evaluation |
 | Best model missed most threats and indirect insults | The demo let harmful comments through | Demo input layer, then targeted retraining with 494 pairs and fixed goals (after M3) | Toxic caught 16 → 42 of 58 on the stress test |
 | Labelling disagreement between us and the owner (13/20 agreement) | Wrong labels would teach the wrong thing | Agreed a written definition with examples, relabelled all 90 rows, second check 38/38 | Consistent training labels |
 
@@ -128,7 +128,7 @@ milestone1/             Problem definition, dataset, exploration, preprocessing
 milestone2/             Cleaning pipeline, three models, balancing experiments, error analysis
 milestone3/             Tuning, representations, held-out sources, normalization, final test, saved models
 retraining/             Stress test, demo layer results, MARBERTv2 retraining: data, scripts, results
-reports/                Final report (all milestones and the retraining)
+reports/                Final report (all milestones and the retraining) and final presentation
 ```
 
 ---

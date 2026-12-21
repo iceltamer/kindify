@@ -8,5 +8,6 @@ retraining/j11_out/marbert_j11/
 *.npy
 *.parquet
 *.safetensors
-# presentations are kept out of the repo (owner's choice)
+# only the final presentation is published
 *.pptx
+!reports/Kindify_Final_Presentation.pptx
