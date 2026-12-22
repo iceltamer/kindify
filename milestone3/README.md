@@ -29,21 +29,10 @@ The fine-tuned MARBERTv2 weights (about 326 MB) are not in git. Create them with
 
 ## What we did
 
-### 1. Gap check before any new work
-Every course requirement was compared with what Milestones 1 and 2 had delivered:
-
-| Gap | Fix |
-|---|---|
-| Only one embedding representation (two required) | Added AraVec and frozen MARBERTv2 sentence vectors |
-| The held-out-source test promised in Milestone 1 was never run | Experiment M3-4 (RQ1) |
-| The hand-labelled error file was missing | Re-exported |
-| Narrow SVM tuning grid; a single random seed | Wider staged tuning and a three-sample stability check |
-| Models were never saved, so no demo was possible | Saved models and one `predict()` function |
-
-### 2. Reproducing Milestone 2 exactly
+### 1. Reproducing Milestone 2 exactly
 Same cleaning, splits and training set (S4). Before tuning anything, the Milestone 2 models were refit: row counts were identical and scores matched within **0.0006 F1**. This makes every Milestone 3 gain directly comparable.
 
-### 3. Staged tuning
+### 2. Staged tuning
 All choices are made on validation half A (PR-AUC), confirmed on half B, with each model's threshold set for the best Toxic F1 on half A.
 1. TF-IDF feature settings (n-gram ranges, vocabulary size, analyzer);
 2. classifier settings (C, penalty, class weights);
@@ -52,7 +41,7 @@ All choices are made on validation half A (PR-AUC), confirmed on half B, with ea
 
 **Final settings:** word TF-IDF 1–3-grams (up to 150k features) + character TF-IDF within word boundaries, 1–6-grams (50k features), sublinear term frequency. The hybrid appends frozen MARBERTv2 sentence vectors (mean of the last layer), each standardized and divided by √768 so its scale matches the sparse TF-IDF part.
 
-### 4. Representations
+### 3. Representations
 
 | # | Representation | Type |
 |---|---|---|
@@ -109,18 +98,6 @@ Milestone 1 asked about alef/hamza normalization. Counting every split showed **
 Strict normalization key · cross-split near-duplicate removal · conflicting-label removal · repeat removal · alef unification · ى→ي · whitespace normalization · tokenization (word and character n-grams, WordPiece for MARBERTv2). Punctuation and stop words are kept on purpose.
 
 ---
-
-## Challenges and how we solved them
-
-| Challenge | Why it mattered | Solution | Effect |
-|---|---|---|---|
-| No alef/hamza variants in HAYAA | RQ2 could not be answered as written | Counted every character in every split; reworded RQ2 | RQ2 answered honestly |
-| The notebook ran out of memory on an 8 GB laptop | Large TF-IDF matrices for 100k-row evaluation sets | Freed raw data after cleaning, used float32, and wrote each finished run to a `.jsonl` file so a crash never lost work | All experiments completed |
-| MARBERTv2 sentence vectors would take about 9 hours on CPU | Too slow to iterate | Computed on a Colab GPU; checked the downloaded files against fingerprints of the data | Identical vectors locally and on Colab |
-| AraVec download kept failing on Colab | A required embedding representation was missing | Computed AraVec locally, in its own Python 3.12 environment (gensim has no wheel for 3.14) | Four representations compared |
-| "Label mapping" was counted as a preprocessing step in Milestone 1 | It does not change the text | Replaced in the count by the operations the code really applies | 8 documented operations |
-| The demo crashed: "numpy() on Tensor that requires grad" | Gradio runs each request in its own thread | Inference wrapped in `torch.no_grad()` per call | Stable demo |
-| Many possible experiments, limited time | Risk of an unfinished milestone | Kept to the required scope; cancelled the training-size curve and a second error analysis | All required experiments delivered |
 
 ## Demo check
 The demo (`app.py`) reproduces the notebook's verdicts on 20 fixed test texts: LR 20/20, SVM 20/20 (`kindify_m3/tables/H4_demo_check.csv`).
