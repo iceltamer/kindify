@@ -22,11 +22,12 @@ HERE = Path(__file__).resolve().parent
 MODEL_FILE = HERE / "milestone3" / "kindify_m3" / "models" / "kindify_hybrid.joblib"
 FT_DIRS = [HERE / "retraining" / "j11_out" / "marbert_j11",     # Phase J (J11) model, used by the app
            HERE / "milestone3" / "kindify_m3" / "models" / "marbert_S4", Path.home() / "kindify_cache" / "marbert_S4"]
-MARBERT_FT_THRESHOLD = 0.7778909802436829     # Milestone 2 metadata.json, "MARBERTv2|S4|42"
+MARBERT_FT_THRESHOLD = 0.7778909802436829     # Milestone 2 metadata.json, "MARBERTv2|S4|42"; used if a model folder has no kindify_threshold.json
 
 
 def prep(x, ya=True, punct=True, alef=True, ta=False):
-    # Same as the notebooks: unify alef forms, ى to ي, collapse whitespace. Punctuation is kept.
+    # Same as the notebooks: unify alef forms, ى to ي, collapse whitespace. Punctuation is always kept:
+    # `punct` is accepted only because the saved model's settings (bundle["prep"]) include it, and it has no effect.
     x = str(x)
     if alef: x = re.sub("[أإآٱ]", "ا", x)
     if ya: x = x.replace("ى", "ي")
@@ -37,7 +38,6 @@ def prep(x, ya=True, punct=True, alef=True, ta=False):
 class Kindify:
     def __init__(self):
         from transformers import AutoModel, AutoModelForSequenceClassification, AutoTokenizer
-        torch.set_grad_enabled(False)
         self.b = joblib.load(MODEL_FILE)
         self.tok = AutoTokenizer.from_pretrained(self.b["marbert"])
         self.enc = AutoModel.from_pretrained(self.b["marbert"]).float().eval()
@@ -45,7 +45,7 @@ class Kindify:
         self.ft_dir = ft
         self.ft = AutoModelForSequenceClassification.from_pretrained(ft).float().eval() if ft else None
         self.ft_tok = AutoTokenizer.from_pretrained(ft) if ft else None
-        # A model re-trained in Milestone 3 carries its own validation-half-A threshold.
+        # A saved fine-tuned model carries its own threshold, chosen on validation (J11: 0.845).
         info = ft / "kindify_threshold.json" if ft else None
         self.ft_threshold = json.loads(info.read_text(encoding="utf-8"))["threshold"] if info and info.exists() else MARBERT_FT_THRESHOLD
 

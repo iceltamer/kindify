@@ -5,8 +5,8 @@ Steps
    against the Milestone 3 fingerprints.
 2. Training set (plan J11, log step 103):
    - 40,000 rows of S4 (stratified, seed 42), so the model keeps what it learned from HAYAA;
-   - the J8 relabels (60 Toxic, 29 Safe, 1 dropped) applied; J8 rows not in S4 added, x5;
-   - the HAYAA row in hayaa_exclude.csv removed;
+   - the J8 relabels (hayaa_relabel_rows.csv: 60 Toxic, 29 Safe, 1 dropped) applied; J8 rows not in S4 added, x5;
+   - the HAYAA row in hayaa_exclude_rows.csv removed;
    - the pairs' train split (694 texts), x5;
    - the 4,929 OSACT5 emoji tweets, once (already large; x5 would outweigh the HAYAA rows).
 3. Start from marbert_S4 (not from plain MARBERTv2). Learning rate 1e-5 (half of Milestone 2's 2e-5, because the
@@ -98,8 +98,13 @@ print(f"HAYAA sets match Milestone 3: S4 {len(S4):,}, valA {len(valA):,}, valB {
 
 # ---------------------------------------------------------------- 2. training set
 pairs, osact = pd.read_csv(DATA / "pairs_all.csv"), pd.read_csv(DATA / "osact5_new.csv")
-j8 = pd.read_csv(DATA / "j8_relabel.csv")
-excl = set(pd.read_csv(DATA / "hayaa_exclude.csv").key)
+# HAYAA relabels and the excluded row, published as row positions without text (scripts/export_hayaa_rows.py)
+j8 = pd.read_csv(DATA / "hayaa_relabel_rows.csv").rename(columns={"action": "proposed"})
+xr = pd.read_csv(DATA / "hayaa_exclude_rows.csv")
+for d in (j8, xr):
+    d["key"] = train.key.iloc[d.train_row].to_numpy()
+    assert (d.key.map(lambda k: hashlib.md5(k.encode("utf-8")).hexdigest()) == d.key_md5).all(), "HAYAA rows differ"
+excl = set(xr.key)
 for d in (pairs, osact): d["t"] = d.text.map(prep)
 P = {s: pairs[pairs.split == s].reset_index(drop=True) for s in ("train", "validation", "test")}
 

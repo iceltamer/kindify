@@ -142,8 +142,15 @@ python app.py              # then open http://127.0.0.1:7860
 ```
 
 - **LR and SVM** work out of the box. The first run downloads `UBC-NLP/MARBERTv2` (sentence vectors) and `Helsinki-NLP/opus-mt-en-ar` (translation).
-- **MARBERTv2 weights** (about 326 MB each) are not in git. The demo uses the first folder it finds:
-  1. `retraining/j11_out/marbert_j11/`: the retrained model, created with `retraining/J11_Colab.ipynb` (see `retraining/README.md`);
+- **MARBERTv2 weights** (about 326 MB each) are too large for git. **The retrained model used by the demo is a release file: [download `marbert_j11.zip`](https://github.com/iceltamer/kindify/releases/download/v1.0/marbert_j11.zip)** (298 MB, [release v1.0](https://github.com/iceltamer/kindify/releases/tag/v1.0)) and unzip it into `retraining/j11_out/`:
+
+  ```bash
+  curl -L -o marbert_j11.zip https://github.com/iceltamer/kindify/releases/download/v1.0/marbert_j11.zip
+  python -c "import zipfile; zipfile.ZipFile('marbert_j11.zip').extractall('retraining/j11_out')"
+  ```
+
+  The demo uses the first folder it finds:
+  1. `retraining/j11_out/marbert_j11/`: the retrained model (the release file above, or recreate it with `retraining/J11_Colab.ipynb`; see `retraining/README.md`);
   2. `milestone3/kindify_m3/models/marbert_S4/`: the Milestone 3 model, created with `milestone3/Milestone3_Colab_MARBERT_finetune.ipynb`.
 
   Without either, the demo runs LR and SVM only.
@@ -162,7 +169,7 @@ Type a comment in Arabic (any dialect), English or Franco-Arabic. Each model sho
 
 | Answer | When |
 |---|---|
-| **Toxic / Safe** | All three models agree and MARBERTv2's score is not within 0.15 of its threshold |
+| **Toxic / Safe** | All three models agree and MARBERTv2's score is not close to its threshold (close = within 30% of the gap from the threshold to 1 above it, or to 0 below it; for the threshold 0.845, scores between about 0.59 and 0.89) |
 | **Context-dependent** | The models disagree, MARBERTv2 is close to its threshold, or the input is emoji only |
 | **Unsupported** | No real words: only symbols, numbers, a link or one repeated letter |
 

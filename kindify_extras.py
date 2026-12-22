@@ -21,7 +21,7 @@ _EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿️‍]")
 _URL = re.compile(r"https?://\S+|www\.\S+")
 _LATIN_WORD = re.compile(r"[A-Za-z0-9']*[A-Za-z][A-Za-z0-9']*")
 _LATIN_SPAN = re.compile(r"[A-Za-z0-9'][A-Za-z0-9' ,.!?-]*[A-Za-z0-9'!?]|[A-Za-z]")
-CONTEXT_BAND = 0.15        # MARBERTv2 score within this distance of its threshold -> Context-dependent
+CONTEXT_BAND = 0.30        # MARBERTv2 is "close" if its score lies in the 30% of the gap to 0 or 1 nearest its threshold
 
 
 # ------------------------------------------------------------------ normalize
@@ -199,14 +199,25 @@ def to_arabic(text):
 
 
 # ------------------------------------------------------------------ overall verdict
+def near_threshold(score, threshold, band=CONTEXT_BAND):
+    """True if a probability score is within `band` of the gap between its threshold and 0 or 1."""
+    room = (1 - threshold) if score >= threshold else threshold
+    return abs(score - threshold) < band * room
+
+
 def overall(results):
-    """Toxic / Safe if the models agree and MARBERTv2 is not close to its threshold; otherwise Context-dependent."""
+    """Toxic / Safe if the models agree and MARBERTv2 is not close to its threshold; otherwise Context-dependent.
+
+    "Close" is relative to the room on each side of the threshold: above it, within CONTEXT_BAND x (1 - threshold);
+    below it, within CONTEXT_BAND x threshold. A fixed distance does not work for a high threshold: with the
+    retrained model's 0.845, a fixed 0.15 left only scores of 0.995 and above as a clear Toxic.
+    """
     votes = [v["toxic"] for v in results.values()]
     reasons = []
     if len(set(votes)) > 1:
         reasons.append(f"the models disagree ({sum(votes)} of {len(votes)} say Toxic)")
     m = results.get("MARBERTv2")
-    if m and abs(m["score"] - m["threshold"]) < CONTEXT_BAND:
+    if m and near_threshold(m["score"], m["threshold"]):
         reasons.append(f"MARBERTv2's score ({m['score']:.2f}) is close to its threshold ({m['threshold']:.2f})")
     if reasons:
         return "Context-dependent", "; ".join(reasons)

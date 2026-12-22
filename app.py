@@ -189,7 +189,7 @@ def classify(text):
     return banner(title, detail) + translation + f"<div class='kf-grid'>{cards}</div>" + missing + NOTE
 
 
-with gr.Blocks(title="Kindify | Arabic Dialect Classifier") as demo:
+with gr.Blocks(title="Kindify | Arabic Toxicity Detector") as demo:
     gr.HTML(header_html())
 
     with gr.Tab("About Kindify"):
@@ -231,7 +231,8 @@ Messages are analyzed on this computer. Model files may download the first time 
         with gr.Accordion("Understanding the results", open=False):
             gr.Markdown(
                 "Each model compares its score with its validation threshold. The overall result is Toxic or Safe when "
-                f"all three models agree and MARBERTv2's score is not within {X.CONTEXT_BAND} of its threshold; otherwise it "
+                f"all three models agree and MARBERTv2's score is not close to its threshold (within {X.CONTEXT_BAND:.0%} of the gap "
+                "from the threshold to 0 or to 1); otherwise it "
                 "is Context-dependent. Before the models, the text is cleaned the way HAYAA's training text already is "
                 "(no diacritics, tatweel, stretched letters, emojis or invisible characters); MARBERTv2 keeps emojis, because its retraining data had them. English is translated with "
                 "OPUS-MT (Helsinki-NLP/opus-mt-en-ar) and Franco-Arabic is converted with a number-to-letter converter and "

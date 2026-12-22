@@ -6,7 +6,7 @@ Steps
    refitting the M3 model on it reproduces the saved M3 test scores (f_scores/LR_R1+R2+R4 hybrid.npy).
 2. New training data (log steps 94-99):
    - J8 relabels applied to HAYAA training rows (60 Toxic, 29 Safe, 1 dropped); rows not in S4 are added;
-   - the HAYAA row in hayaa_exclude.csv is removed;
+   - the HAYAA row in hayaa_exclude_rows.csv is removed;
    - the pairs' train split (347 pairs, 694 texts), once (variant A) or x5 (variant B);
    - the 4,929 OSACT5 emoji tweets.
 3. Threshold: the best-F1 threshold on validation A plus the pairs' validation split (the M3 model keeps its own).
@@ -14,6 +14,7 @@ Steps
    HAYAA test F1 drops by no more than 0.01.
 Embeddings of new texts are computed on CPU (float32) and cached; the M3 S4/val/test vectors come from the cache.
 """
+import hashlib
 import re
 import warnings
 
@@ -93,8 +94,13 @@ print(f"S4 {len(S4):,} rows rebuilt; valA {len(valA):,}, valB {len(valB):,}, tes
 # ---------------------------------------------------------------- 2. new data
 pairs = pd.read_csv(DATA / "pairs_all.csv")
 osact = pd.read_csv(DATA / "osact5_new.csv")
-j8 = pd.read_csv(DATA / "j8_relabel.csv")
-excl = set(pd.read_csv(DATA / "hayaa_exclude.csv").key)
+# HAYAA relabels and the excluded row, published as row positions without text (scripts/export_hayaa_rows.py)
+j8 = pd.read_csv(DATA / "hayaa_relabel_rows.csv").rename(columns={"action": "proposed"})
+xr = pd.read_csv(DATA / "hayaa_exclude_rows.csv")
+for d in (j8, xr):
+    d["key"] = train.key.iloc[d.train_row].to_numpy()
+    assert (d.key.map(lambda k: hashlib.md5(k.encode("utf-8")).hexdigest()) == d.key_md5).all(), "HAYAA rows differ"
+excl = set(xr.key)
 for d in (pairs, osact): d["t"] = d.text.map(prep)
 
 

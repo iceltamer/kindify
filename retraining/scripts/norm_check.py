@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent)); sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # project root
 
-d = pd.read_parquet(r"C:\Users\user\kindify_cache\clean_v1.parquet", columns=["text", "split"])
+d = pd.read_parquet(Path.home() / "kindify_cache" / "clean_v1.parquet", columns=["text", "split"])
 t = d[d.split == "train"].text
 pats = {"tatweel ـ": "\u0640", "diacritics": "[\u064b-\u065f\u0670]", "zero-width": "[\u200b-\u200f\u202a-\u202e\u2060\ufeff]",
         "presentation forms": "[\ufb50-\ufdff\ufe70-\ufeff]", "full-width Latin": "[\uff01-\uff5e]",

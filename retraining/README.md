@@ -36,7 +36,7 @@ The layer prepares the input and summarizes the verdicts. **It is not part of th
 | Franco-Arabic → Arabic | Number-to-letter rules (3→ع, 7→ح, 5→خ, 8→غ …), vowel rules and a general word list |
 | English → Arabic | Local OPUS-MT model (`Helsinki-NLP/opus-mt-en-ar`) |
 | Input check | **Unsupported** for symbols, numbers, links or one repeated letter; emoji-only input is **Context-dependent** |
-| Overall answer | Toxic or Safe when the models agree; Context-dependent when they disagree or MARBERTv2 is within 0.15 of its threshold |
+| Overall answer | Toxic or Safe when the models agree; Context-dependent when they disagree or MARBERTv2 is close to its threshold (within 30% of the gap from the threshold to 0 or 1) |
 
 **Effect (Q8):** MARBERTv2 correct 58 → 64 of 100; toxic caught 16 → 26 of 58; no Safe comment gets an overall Toxic answer (`suite_results_before.csv`, `suite_results_demo_layer.csv`).
 
@@ -50,10 +50,10 @@ Eight options were compared: stop here, a word-list flag, a full retrain, contin
 | Data | Size | Purpose |
 |---|---|---|
 | **Toxic/Safe pairs** (in the repo) | 494 pairs, 988 sentences | Each pair uses the same words with opposite meaning — a threat against a person vs the same words about an object, an insult vs a compliment — so the model must learn meaning, not single words. Egyptian (60%) and other dialects. |
-| HAYAA relabels (local) | 90 rows | Safe-labelled training rows matching strict threat patterns, relabelled under an agreed definition: 60 Toxic, 29 Safe, 1 dropped |
+| HAYAA relabels (row positions in the repo) | 90 rows | Safe-labelled training rows matching strict threat patterns, relabelled under an agreed definition: 60 Toxic, 29 Safe, 1 dropped |
 | OSACT5 tweets (local) | 4,929 tweets | Arabic tweets with emojis, which HAYAA lacks |
 
-`data/pairs_all.csv` lists every sentence with its label, category, dialect and split; the 10 `data/pairs_b*.py` files are the drafted batches it is built from (`scripts/build_pairs.py`). The other files stay local because they contain other datasets' text: rebuild OSACT5 with `scripts/build_osact5.py` (it downloads OSACT5 from Hugging Face); the relabels come from a manual review and cannot be rebuilt automatically. The training scripts read all four files.
+`data/pairs_all.csv` lists every sentence with its label, category, dialect and split; the 10 `data/pairs_b*.py` files are the drafted batches it is built from (`scripts/build_pairs.py`). The HAYAA relabels and the one excluded HAYAA row are published without their text, as row positions plus labels: `data/hayaa_relabel_rows.csv` (`train_row`, `key_md5`, `action`, `new_label`, `reason`) and `data/hayaa_exclude_rows.csv`. `train_row` is the row's position in the train split of `clean_v1.parquet`, which the Milestone 2 notebook builds from the public HAYAA dataset; the training scripts look each row up there and check it against `key_md5` (the MD5 of the row's near-duplicate key), so they stop if the rebuilt HAYAA data differs. The files were made from the local review sheets with `scripts/export_hayaa_rows.py`. OSACT5 stays local because it is another dataset's text; rebuild it with `scripts/build_osact5.py` (it downloads OSACT5 from Hugging Face). With these files the retraining can be rerun from the repo.
 
 ### Safeguards against leakage and bias
 - **Away from the suite:** any draft with character 3-gram similarity ≥ 0.35 to a suite case was rejected.
@@ -65,7 +65,7 @@ Eight options were compared: stop here, a word-list flag, a full retrain, contin
 | Step | Script | What |
 |---|---|---|
 | 1. Cheap test | `scripts/j11a_lr.py`, `J11a_Colab.ipynb` | Hybrid LR retrained with the new data. The refit reproduces the Milestone 3 scores exactly (max difference 2.7e-13). |
-| 2. MARBERTv2 | `scripts/j11_marbert.py`, `J11_Colab.ipynb` (run with output: `J11_Colab_run.ipynb`) | The Milestone 3 model trained further on 48,839 rows: 40,000 HAYAA rows so it does not forget, the relabels, OSACT5 once, and the pairs ×5 (only 694 sentences). Learning rate 1e-5, 2 epochs; epoch and threshold chosen on validation only. 8 minutes on a T4 GPU. |
+| 2. MARBERTv2 | `scripts/j11_marbert.py`, `J11_Colab.ipynb` (run with output: `J11_Colab_run.ipynb`); the trained model is the [v1.0 release file](https://github.com/iceltamer/kindify/releases/tag/v1.0) | The Milestone 3 model trained further on 48,839 rows: 40,000 HAYAA rows so it does not forget, the relabels, OSACT5 once, and the pairs ×5 (only 694 sentences). Learning rate 1e-5, 2 epochs; epoch and threshold chosen on validation only. 8 minutes on a T4 GPU. |
 | 3. Evaluation | `scripts/j12_evaluate.py` | One table, and the suite run once (`j12_table.csv`, `suite_results_j11.csv`, `j11_out/j11_pairs_test.csv`) |
 
 ## 4. Results
