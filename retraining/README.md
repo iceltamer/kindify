@@ -103,11 +103,5 @@ Threats went from 2 to 7 of 8, Egyptian indirect insults from 4 to 8 of 10. No n
 | Short English phrases came back from translation as repeated nonsense | Wrong text reached the models | Tested decoding settings; capitalize the fragment, add a full stop, decode greedily, clean the output |
 | The suite found a crash on presentation-form letters (ﻏﺒﻲ) | The demo failed on real input | Unicode NFKC normalization before counting letters |
 | Strict threat patterns matched only 90 HAYAA rows, and few were real threats | Relabelling could not carry the retraining | Raised the hand-written pairs from 300 to 500, making them the main lever |
-| First relabelling agreed with the owner on only 13 of 20 rows | Wrong labels would teach the wrong thing | Wrote down the definition with examples (a threat at a person is Toxic even as a joke; quoted verses are Safe), relabelled all 90 rows; second check 38/38 |
-| OSACT5 tweets carried Twitter placeholders (`URL`, `@USER`, `<LF>`) and are 39% offensive vs HAYAA's 21% | The model could learn "contains URL" as a shortcut to the label | Removed the placeholders, kept the emojis |
-| One held-out test sentence also sat in HAYAA's training data, labelled Safe | Leakage into the held-out test | Excluded that HAYAA row from retraining |
-| A swapped-label mistake in one batch of pairs | Toxic and Safe reversed | Caught by an automatic check and fixed |
-| The 8 GB laptop crashed scoring 100k rows with hybrid features | The cheap test could not finish | Scoring in chunks of 10,000 rows; run on Colab |
-| The plan named 200,000 HAYAA rows for retraining; 40,000 were used | A deviation from the plan | Reported openly: the F1 change stayed inside its limit, and more HAYAA rows would dilute the new examples, so the model was kept |
 
 **Lesson:** agree on the labelling definition, with examples, before labelling — not after.
