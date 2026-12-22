@@ -110,7 +110,6 @@ HAYAA (997,589)
 | AraVec download kept failing on Colab | One required representation missing | Computed locally in a separate Python 3.12 environment (M3) | Four representations compared |
 | An earlier version trained on the stress-test cases | Test leakage: perfect score, no learning | Removed; strict rule that test data is never used for training (after M3) | Honest evaluation |
 | Best model missed most threats and indirect insults | The demo let harmful comments through | Demo input layer, then targeted retraining with 494 pairs and fixed goals (after M3) | Toxic caught 16 → 42 of 58 on the stress test |
-| Labelling disagreement between us and the owner (13/20 agreement) | Wrong labels would teach the wrong thing | Agreed a written definition with examples, relabelled all 90 rows, second check 38/38 | Consistent training labels |
 
 Each milestone's README gives the full story.
 
