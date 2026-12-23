@@ -8,8 +8,8 @@ Milestone 3 tuned the classical models, compared four text representations, answ
 | `Milestone3_Colab_MARBERT.ipynb` | Colab GPU: frozen MARBERTv2 sentence vectors |
 | `Milestone3_Colab_MARBERT_finetune.ipynb` | Colab GPU: retrains the fine-tuned MARBERTv2 and saves its threshold |
 | `Milestone3_AraVec_local.py` | Averaged AraVec vectors (needs `gensim`, Python 3.12) |
-| `Milestone3_Report.docx` | Milestone 3 report |
-| `kindify_m3/tables/`, `kindify_m3/figures/` | Every result table and chart |
+| `../reports/documents/Milestone3_Report.docx` | Milestone 3 report |
+| `../results/milestone3/tables/`, `../results/milestone3/figures/` | Every result table and chart |
 | `kindify_m3/models/kindify_hybrid.joblib` | Saved hybrid LR and SVM (3 MB) |
 
 The fine-tuned MARBERTv2 weights (about 326 MB) are not in git. Create them with the fine-tune notebook and place them in `kindify_m3/models/marbert_S4/`.
@@ -100,4 +100,4 @@ Strict normalization key · cross-split near-duplicate removal · conflicting-la
 ---
 
 ## Demo check
-The demo (`app.py`) reproduces the notebook's verdicts on 20 fixed test texts: LR 20/20, SVM 20/20 (`kindify_m3/tables/H4_demo_check.csv`).
+The demo (`app.py`) reproduces the notebook's verdicts on 20 fixed test texts: LR 20/20, SVM 20/20 (`results/milestone3/tables/H4_demo_check.csv`).

@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent)); sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # project root
 from extreme_suite import CASES
-import kindify_predict as k
+from kindify import models as k
 
 AR = "\u0621-\u064a"
 def normalize(x):
@@ -19,7 +19,7 @@ def normalize(x):
     x = re.sub(f"([{AR}])\\1{{2,}}", r"\1", x)                       # elongation: 3+ -> 1 (HAYAA has no 3+ runs)
     return re.sub(r"\s+", " ", x).strip()
 
-base = pd.read_csv(Path(__file__).resolve().parents[1] / "suite_results_before.csv", encoding="utf-8-sig")
+base = pd.read_csv(Path(__file__).resolve().parents[2] / "results" / "retraining" / "suite_results_before.csv", encoding="utf-8-sig")
 orig = k.prep
 k.prep = lambda x, **kw: orig(normalize(x), **kw)
 m = k.Kindify()

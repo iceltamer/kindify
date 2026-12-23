@@ -1,13 +1,16 @@
 __pycache__/
 .ipynb_checkpoints/
 *.pyc
+# local Run History database
+data/
 # fine-tuned MARBERTv2 weights (~326 MB): not in git, see README
 milestone3/kindify_m3/models/marbert_S4/
 retraining/j11_out/marbert_j11/
+retraining/j13_out/marbert_j13/
 # cached embeddings and data
 *.npy
 *.parquet
 *.safetensors
 # only the final presentation is published
 *.pptx
-!reports/Kindify_Final_Presentation.pptx
+!reports/presentations/Kindify_Final_Presentation.pptx

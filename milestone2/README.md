@@ -2,11 +2,13 @@
 
 Milestone 2 built the data pipeline, trained the three models, ran five experiments and analyzed 30 errors by hand. Its central finding — that only *real* extra Toxic examples help — fixed the training set for the rest of the project.
 
+The full write-up of Milestones 2, 3 and the retraining together is the [Milestone 2 Documentation Report](../reports/documents/Milestone2_Documentation_Report.docx).
+
 | File | Contents |
 |---|---|
 | `Milestone2_Notebook.ipynb` | The full milestone (runs on Colab with a GPU for MARBERTv2) |
-| `results/tables/` | Every result table (CSV) |
-| `results/figures/` | Charts: data overview, experiments, PR curves, final test, confusion matrices |
+| `../results/milestone2/tables/` | Every result table (CSV) |
+| `../results/milestone2/figures/` | Charts: data overview, experiments, PR curves, final test, confusion matrices |
 | `results/metadata.json` | Settings, thresholds and versions of every run |
 
 ---
@@ -85,7 +87,7 @@ Chosen on validation before the test set was scored. Paired bootstrap with 2,000
 
 ## Error analysis
 
-15 missed Toxic comments and 15 false alarms from MARBERTv2 were read and labelled by hand (`results/tables/error_review_labelled.csv`).
+15 missed Toxic comments and 15 false alarms from MARBERTv2 were read and labelled by hand (`results/milestone2/tables/error_review_labelled.csv`).
 
 | Category | Count | Example |
 |---|---|---|

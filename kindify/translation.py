@@ -1,74 +1,20 @@
-"""Kindify demo layer (Phase J): input handling around the evaluated models in kindify_predict.py.
+"""Translation into Arabic: Franco-Arabic (Arabizi) by rules and a word list, English by a local OPUS-MT model.
 
-This is NOT part of the evaluated models. It only prepares the input and summarises the three verdicts:
-- normalize():   cleans input the way HAYAA was already cleaned. HAYAA's training text contains no tatweel,
-                 diacritics, invisible characters, 3+ repeated letters, emojis or Latin letters (log step 76),
-                 so removing them makes demo input look like training input.
-- check_input(): "Unsupported" for input with no real words; "emoji only" for emoji-only input.
-- to_arabic():   English -> Arabic (local OPUS-MT model) and Franco/Arabizi -> Arabic (rules + word list).
-- overall():     Toxic / Safe when the models agree clearly; Context-dependent when they disagree or MARBERTv2 is
-                 close to its threshold. Based only on model scores, never on phrase lists.
-The 140-case Extreme Testing Suite was not used to design any rule here; it is a final test only.
+- to_arabic(text) -> (arabic_text, "English" / "Franco" / "English and Franco" / None)
+- looks_franco(), FRANCO_WORDS: also used by the preprocessing to tell Franco from English.
+Nothing here decides toxicity.
 """
+import os
 import re
 import threading
-import unicodedata
+from pathlib import Path
 
-AR = "ء-ي"
-_INVISIBLE = re.compile("[​-‏‪-‮⁠﻿]")
-_DIACRITICS_TATWEEL = re.compile("[ً-ٰٟـ]")
-_EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿️‍]")
-_URL = re.compile(r"https?://\S+|www\.\S+")
+from requests.exceptions import RequestException
+
+from .cleaning import AR, normalize
+
 _LATIN_WORD = re.compile(r"[A-Za-z0-9']*[A-Za-z][A-Za-z0-9']*")
 _LATIN_SPAN = re.compile(r"[A-Za-z0-9'][A-Za-z0-9' ,.!?-]*[A-Za-z0-9'!?]|[A-Za-z]")
-CONTEXT_BAND = 0.30        # MARBERTv2 is "close" if its score lies in the 30% of the gap to 0 or 1 nearest its threshold
-
-
-# ------------------------------------------------------------------ normalize
-_SPACED_LETTERS = re.compile(f"(?<!\\S)(?:[{AR}] +){{2,}}[{AR}](?!\\S)")
-
-
-def normalize(text, keep_emoji=False):
-    """keep_emoji=True is for the retrained MARBERTv2 (J10b), which was trained on emoji tweets."""
-    x = unicodedata.normalize("NFKC", str(text))            # presentation forms (ﻏﺒﻲ), full-width Latin (Ｇｈｂｙ)
-    x = _INVISIBLE.sub("", x)
-    x = _DIACRITICS_TATWEEL.sub("", x)
-    if not keep_emoji:
-        x = _EMOJI.sub(" ", x)
-    x = re.sub(f"(?<=[{AR}])[.·_\\-](?=[{AR}])", "", x)      # غ.ب.ي -> غبي
-    x = _SPACED_LETTERS.sub(lambda m: m.group().replace(" ", ""), x)   # غ ب ي -> غبي (3+ single letters)
-    x = re.sub("ه{3,}", "هه", x)                              # laughter kept as هه
-    x = re.sub(f"([{AR}])\\1{{2,}}", r"\1", x)                # stretched letters: 3+ -> 1
-    x = re.sub(r"([A-Za-z])\1{2,}", r"\1", x)                 # entaaa -> enta
-    return re.sub(r"\s+", " ", x).strip()
-
-
-# ------------------------------------------------------------------ check_input
-def check_input(text):
-    """Returns (status, message). status: 'empty', 'too_long', 'unsupported', 'emoji_only' or 'ok'."""
-    raw = (text or "").strip()
-    if not raw:
-        return "empty", "Type a comment above and press Check."
-    if len(raw) > 2000:
-        return "too_long", "Please keep the comment under 2,000 characters."
-    has_emoji = bool(_EMOJI.search(raw))
-    x = normalize(_URL.sub(" ", raw))
-    letters = re.findall(f"[{AR}A-Za-z]", x)
-    if not letters:
-        if has_emoji:
-            return "emoji_only", "Emoji only: our models were trained on text without emojis, so they cannot judge it."
-        return "unsupported", "No words found (only numbers, symbols or a link), so there is nothing to classify."
-    distinct = set(letters)
-    if distinct == {"ه"}:
-        return "ok", ""                                         # laughter is real text
-    # letters before stretched letters are collapsed; NFKC so presentation forms (ﻏﺒﻲ) count too
-    raw_letters = re.findall(f"[{AR}A-Za-z]", unicodedata.normalize("NFKC", _URL.sub(" ", raw))) or letters
-    top = max(raw_letters.count(c) for c in set(raw_letters))
-    if len(raw_letters) >= 6 and top / len(raw_letters) >= 0.8:
-        return "unsupported", "Mostly one repeated letter (keyboard mashing), so there is nothing to classify."
-    if len(letters) < 2 or len(distinct) == 1:
-        return "unsupported", "Too short or a single repeated letter, so there is nothing to classify."
-    return "ok", ""
 
 
 # ------------------------------------------------------------------ Franco / Arabizi
@@ -111,6 +57,7 @@ FRANCO_WORDS = {
     "rgala": "رجالة", "banat": "بنات", "wlad": "ولاد", 
     "3eib": "عيب", "7aram": "حرام", "ya3ni": "يعني", "yaany": "يعني", "tayeb": "طيب", "tyb": "طيب",
     "msh3aref": "مش عارف", "zay": "زي", "zai": "زي", "henak": "هناك", "hena": "هنا", 
+    "ma3andesh": "معنديش", "ma3ndesh": "معنديش", "mafeish": "مفيش", "moosh": "مش",   # added 22 Dec
     "kalam": "كلام", "ra2y": "رأي", "so2al": "سؤال", "moshkela": "مشكلة", "sebny": "سيبني", "seebak": "سيبك",
 }
 # Character rules, longest first (Egyptian conventions: 3=ع, 7=ح, 5=خ, 2=ء, 8=غ, 9=ق, g=ج).
@@ -126,7 +73,7 @@ def _franco_word(w):
     lw = w.lower()
     if lw in FRANCO_WORDS:
         return FRANCO_WORDS[lw]
-    out, i = [], 0
+    out, i, two, long_a = [], 0, [], []
     while i < len(lw):
         for src, dst in _CHARS:
             if lw.startswith(src, i):
@@ -136,10 +83,31 @@ def _franco_word(w):
                     dst = "ة"                                   # final -a (feminine ending)
                 elif src == "a" and re.fullmatch(r"[a-z]", lw[i + 1:]) is not None:
                     dst = "ا"                                   # long vowel in the last syllable: 7mar -> حمار
+                    long_a.append(len(out))
+                if src == "2":
+                    two.append(len(out))
                 out.append(dst); i += len(src); break
         else:
             i += 1
-    return "".join(out)
+    return _franco_two(out, two, long_a) if two else "".join(out)
+
+
+def _franco_two(out, two, long_a):
+    """'2' is a hamza (so2al) or, in Egyptian, a ق (2alb, a2ol, fa2eer). Pick the reading that is the most frequent
+    word in the HAYAA training vocabulary (spelling only); keep ء if no reading is a known word or there is no list."""
+    from itertools import product
+    from .preprocessing import words                                   # lazy: preprocessing imports this module
+    default = "".join(out)
+    if not words.lexicon.arabic():
+        return default
+    opts = [("ء", "ق", "أ", "ئ", "ؤ") if k in two else ("ا", "") if k in long_a else (ch,) for k, ch in enumerate(out)]
+    best, best_f = default, (0, 0)
+    for combo in list(product(*opts))[:400]:
+        cand = "".join(combo)
+        f = words.ar_frequency(normalize(cand))
+        if f[0] >= words.MIN_AR and f > best_f:
+            best, best_f = cand, f
+    return best
 
 
 def looks_franco(span):
@@ -150,30 +118,112 @@ def looks_franco(span):
     return len(words) == 1 and not re.search("[aeiou]", words[0])
 
 
+# ------------------------------------------------------------------ Latin spans: Franco and English runs
+def _convert_latin_span(span):
+    """Convert Franco tokens and translate English runs separately in mixed spans."""
+    if not looks_franco(span):                                         # plain English span: translate it whole
+        return _english_to_arabic(span), {"English"}
+    from .preprocessing import words                                   # lazy: preprocessing imports this module
+    # Inside a Franco span a word counts as English only if it is a common English word and not a Franco word,
+    # so unknown Franco words (fekra) are not sent to the translator: "ya stupid" -> يا + English, "ma3andesh fekra" -> Franco.
+    is_en = lambda w: w.lower() not in FRANCO_WORDS and not re.search(r"\d", w) and len(w) > 2 \
+        and words._en_rank().get(w.lower(), 10 ** 9) <= 30000
+    tokens = list(_LATIN_WORD.finditer(span))
+    out, kinds, cursor, i = [], set(), 0, 0
+    while i < len(tokens):
+        franco = not is_en(tokens[i].group())
+        j = i + 1
+        while j < len(tokens) and (not is_en(tokens[j].group())) == franco and re.fullmatch(
+                r"\s+", span[tokens[j - 1].end():tokens[j].start()]):
+            j += 1
+        start, end = tokens[i].start(), tokens[j - 1].end()
+        out.append(span[cursor:start])
+        run = span[start:end]
+        if franco:
+            conv = " ".join(_franco_word(tokens[k].group()) for k in range(i, j)).strip()
+            if not re.search(f"[{AR}]", conv):
+                raise TranslationError("Franco-Arabic conversion produced no Arabic text.")
+            kinds.add("Franco")
+        else:
+            conv = _english_to_arabic(run)
+            kinds.add("English")
+        out.append(conv)
+        cursor, i = end, j
+    out.append(span[cursor:])
+    return "".join(out), kinds
+
+
 # ------------------------------------------------------------------ English (local OPUS-MT, loaded on first use)
 _MT, _LOCK = {}, threading.Lock()
+
+
+class TranslationError(RuntimeError):
+    """Translation failed or produced no usable Arabic text."""
+
+
+# Translators in order of preference. The larger OPUS-MT model (tc-big, CC-BY-4.0, 478 MB) translates informal
+# English much better ("stupid person": small -> شخص شاعري, big -> شخص غبي) and needs a target-language token.
+# The small model stays as the fallback when the big one is not downloaded. KINDIFY_MT=small forces the fallback.
+MT_MODELS = [("Helsinki-NLP/opus-mt-tc-big-en-ar", ">>ara<< "), ("Helsinki-NLP/opus-mt-en-ar", "")]
+
+
+def _translation_artifact_paths(name="Helsinki-NLP/opus-mt-en-ar"):
+    """Return cached tokenizer/model snapshots, preferring Safetensors for weights."""
+    from huggingface_hub.constants import HF_HUB_CACHE
+    snapshots = Path(HF_HUB_CACHE) / ("models--" + name.replace("/", "--")) / "snapshots"
+    dirs = sorted((p for p in snapshots.glob("*") if p.is_dir()),
+                  key=lambda p: p.stat().st_mtime, reverse=True) if snapshots.is_dir() else []
+    tokenizer = next((p for p in dirs if all((p / name).is_file() for name in
+                     ("tokenizer_config.json", "source.spm", "target.spm", "vocab.json"))), None)
+    model = next((p for p in dirs if (p / "config.json").is_file() and
+                  (p / "model.safetensors").is_file()), None)
+    if model is None:
+        model = next((p for p in dirs if (p / "config.json").is_file() and
+                      (p / "pytorch_model.bin").is_file()), None)
+    return tokenizer, model
+
 
 
 def _english_to_arabic(span):
     with _LOCK:
         if not _MT:
             from transformers import MarianMTModel, MarianTokenizer
-            name = "Helsinki-NLP/opus-mt-en-ar"
-            _MT["tok"] = MarianTokenizer.from_pretrained(name)
-            _MT["model"] = MarianMTModel.from_pretrained(name).eval()
+            models = MT_MODELS[1:] if os.environ.get("KINDIFY_MT") == "small" else MT_MODELS
+            name, prefix = models[0]                                   # download target if none is cached (big model)
+            tok_path = model_path = None
+            for cand, pre in models:                                   # first fully cached translator wins
+                tp, mp = _translation_artifact_paths(cand)
+                if tp and mp:
+                    name, prefix, tok_path, model_path = cand, pre, tp, mp
+                    break
+            # Prefer local artifacts and avoid Hub metadata retries when cached files
+            # are complete. A failed load must not publish a partial translator.
+            if tok_path and model_path:
+                tok = MarianTokenizer.from_pretrained(str(tok_path), local_files_only=True)
+                model = MarianMTModel.from_pretrained(
+                    str(model_path), local_files_only=True,
+                    use_safetensors=(model_path / "model.safetensors").is_file(),
+                ).eval()
+            else:
+                tok = MarianTokenizer.from_pretrained(name)
+                model = MarianMTModel.from_pretrained(name).eval()
+            _MT.update(tok=tok, model=model, name=name, prefix=prefix)
     import torch
     # A sentence-shaped input (capital letter, final period) and greedy decoding gave the
     # cleanest output for short fragments; beam search repeated words ("نفسك نفسك ...").
     s = span.strip().rstrip(".!?,")
     s = s[:1].upper() + s[1:] + "."
     with torch.no_grad():
-        out = _MT["model"].generate(**_MT["tok"]([s], return_tensors="pt"), num_beams=1,
+        out = _MT["model"].generate(**_MT["tok"]([_MT["prefix"] + s], return_tensors="pt"), num_beams=1,
                                     max_new_tokens=3 * len(s.split()) + 8)
     ar = _MT["tok"].decode(out[0], skip_special_tokens=True)
     ar = re.sub(r"[^\w\s؀-ۿ]", " ", ar)                     # stray "-", "...", quotes
     ar = re.sub(r"[A-Za-z]+", " ", ar)                                 # untranslated leftovers
     ar = re.sub(r"\b(\S+)(?:\s+\1\b)+", r"\1", ar)                     # "جداً جداً" -> "جداً"
-    return re.sub(r"\s+", " ", ar).strip()
+    ar = re.sub(r"\s+", " ", ar).strip()
+    if not re.search(f"[{AR}]", ar):
+        raise TranslationError("English translation did not produce Arabic text.")
+    return ar
 
 
 def to_arabic(text):
@@ -187,38 +237,21 @@ def to_arabic(text):
     kinds, out, last = set(), [], 0
     for s in spans:
         seg = s.group().strip(" ,.-")
-        if looks_franco(seg):
-            conv = " ".join(_franco_word(w) for w in _LATIN_WORD.findall(seg)); kinds.add("Franco")
-        else:
-            conv = _english_to_arabic(seg); kinds.add("English")
+        try:
+            # Ambiguous spellings only when the Latin span is isolated in Arabic.
+            aliases = {"mosh": "\u0645\u0634", "machi": "\u0645\u0627\u0634\u064a"}
+            if seg.lower() in aliases and re.search(f"[{AR}]", text):
+                conv, detected = aliases[seg.lower()], {"Franco"}
+            else:
+                conv, detected = _convert_latin_span(seg)
+            kinds.update(detected)
+        except TranslationError:
+            raise
+        except (ImportError, OSError, RequestException, RuntimeError, ValueError, KeyError, TypeError) as exc:
+            language = "Franco-Arabic" if looks_franco(seg) else "English"
+            raise TranslationError(f"{language} conversion failed: {exc}") from exc
         out.append(text[last:s.start()]); out.append(" " + conv + " "); last = s.end()
     out.append(text[last:])
     res = re.sub(r"\s+", " ", "".join(out)).strip()
     res = re.sub(r"(^|\s)ال\s+(?=\S)", r"\1ال", res)                  # el 3a2l -> العقل
     return normalize(res), " and ".join(sorted(kinds))                # drops the diacritics MT adds
-
-
-# ------------------------------------------------------------------ overall verdict
-def near_threshold(score, threshold, band=CONTEXT_BAND):
-    """True if a probability score is within `band` of the gap between its threshold and 0 or 1."""
-    room = (1 - threshold) if score >= threshold else threshold
-    return abs(score - threshold) < band * room
-
-
-def overall(results):
-    """Toxic / Safe if the models agree and MARBERTv2 is not close to its threshold; otherwise Context-dependent.
-
-    "Close" is relative to the room on each side of the threshold: above it, within CONTEXT_BAND x (1 - threshold);
-    below it, within CONTEXT_BAND x threshold. A fixed distance does not work for a high threshold: with the
-    retrained model's 0.845, a fixed 0.15 left only scores of 0.995 and above as a clear Toxic.
-    """
-    votes = [v["toxic"] for v in results.values()]
-    reasons = []
-    if len(set(votes)) > 1:
-        reasons.append(f"the models disagree ({sum(votes)} of {len(votes)} say Toxic)")
-    m = results.get("MARBERTv2")
-    if m and near_threshold(m["score"], m["threshold"]):
-        reasons.append(f"MARBERTv2's score ({m['score']:.2f}) is close to its threshold ({m['threshold']:.2f})")
-    if reasons:
-        return "Context-dependent", "; ".join(reasons)
-    return ("Toxic", "all models agree") if votes[0] else ("Safe", "all models agree")

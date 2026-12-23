@@ -10,7 +10,7 @@ A good test score can hide weak spots. This phase stress-tested the best model w
 |---|---|---|
 | Q7 | What does the best model still miss, and why? | Threats and indirect insults: HAYAA's labels taught it they are Safe; messy input also confused it |
 | Q8 | Can cleaning the input fix part of it, without retraining? | Partly: 16 → 26 of 58 toxic stress-test cases caught |
-| Q9 | Can a small targeted dataset fix the blind spot without hurting overall accuracy? | Partly: held-out threats and indirect insults caught 7% → 42%, no new false alarms, −0.007 F1. The goal of ~80% was not reached |
+| Q9 | Can a small targeted dataset fix the blind spot without hurting overall accuracy? | Mostly: J11 caught 7% → 42% of held-out threats and indirect insults (no new false alarms, −0.007 F1); J13, with 281 more diverse pairs, catches 83% of a newer held-out set (5% Safe flagged), HAYAA F1 0.748 |
 
 ---
 
@@ -26,7 +26,7 @@ A hand-made set of **140 hard comments** (`scripts/extreme_suite.py`): Egyptian 
 1. **Input the model had never seen.** HAYAA's training text has no stretched letters, diacritics, invisible characters, Latin letters or emojis, so "غببببي", "enta 8aby" and "انت💀غبي" looked foreign.
 2. **What the labels taught.** HAYAA labels many threats and indirect insults Safe, so the model learned that they are acceptable. Only retraining can change this.
 
-## 2. The demo layer (`kindify_extras.py`, in the project root)
+## 2. The demo layer (then `kindify_extras.py`; now `kindify/cleaning.py` and `kindify/translation.py`)
 
 The layer prepares the input and summarizes the verdicts. **It is not part of the evaluated models.**
 
@@ -66,7 +66,7 @@ Eight options were compared: stop here, a word-list flag, a full retrain, contin
 |---|---|---|
 | 1. Cheap test | `scripts/j11a_lr.py`, `J11a_Colab.ipynb` | Hybrid LR retrained with the new data. The refit reproduces the Milestone 3 scores exactly (max difference 2.7e-13). |
 | 2. MARBERTv2 | `scripts/j11_marbert.py`, `J11_Colab.ipynb` (run with output: `J11_Colab_run.ipynb`); the trained model is the [v1.0 release file](https://github.com/iceltamer/kindify/releases/tag/v1.0) | The Milestone 3 model trained further on 48,839 rows: 40,000 HAYAA rows so it does not forget, the relabels, OSACT5 once, and the pairs ×5 (only 694 sentences). Learning rate 1e-5, 2 epochs; epoch and threshold chosen on validation only. 8 minutes on a T4 GPU. |
-| 3. Evaluation | `scripts/j12_evaluate.py` | One table, and the suite run once (`j12_table.csv`, `suite_results_j11.csv`, `j11_out/j11_pairs_test.csv`) |
+| 3. Evaluation | `scripts/j12_evaluate.py` | One table, and the suite run once (`results/retraining/`: `j12_table.csv`, `suite_results_j11.csv`, `j11_pairs_test.csv`) |
 
 ## 4. Results
 
@@ -89,9 +89,35 @@ Eight options were compared: stop here, a word-list flag, a full retrain, contin
 
 Threats went from 2 to 7 of 8, Egyptian indirect insults from 4 to 8 of 10. No new false alarm; one case got worse ("خرااا عليك" is now missed).
 
-![Held-out Toxic caught, before and after](j12_caught.png)
+![Held-out Toxic caught, before and after](../results/retraining/j12_caught.png)
 
-**Against the goals:** Safe called Toxic ≤ 10% ✅ · F1 drop ≤ 0.01 ✅ · about 80% caught ❌ (42%). Still missed: idiomatic threats ("نام وعينك مفتوحة") and dialects with few pairs (Iraqi, Moroccan). The demo now uses the retrained MARBERTv2; LR and SVM remain the Milestone 3 models.
+**Against the goals:** Safe called Toxic ≤ 10% ✅ · F1 drop ≤ 0.01 ✅ · about 80% caught ❌ (42%). Still missed: idiomatic threats ("نام وعينك مفتوحة") and dialects with few pairs (Iraqi, Moroccan). J13 (section 5) replaced this model in the demo.
+
+---
+
+## 5. Second retraining: J13 (laptop CPU)
+
+J11 still missed many insults outside Egyptian Arabic, so a second, larger and more diverse set of contrast pairs was written and J11 was trained further on the laptop (no GPU).
+
+| Item | Value |
+|---|---|
+| New pairs | `data/pairs_b11_gaps.py` (hand-written for J11's misses) + `data/pairs_b12_diverse.py` (dialect frames × insult words; threats and curses with figurative or blessing twins) → `scripts/build_pairs_b11.py` → `data/pairs_b11.csv`: 425 drafted, **144 rejected** (3-gram similarity ≥ 0.35 to any suite or `eval/` sentence), **281 kept**; split by pair: train 197, validation 42, test 42 |
+| Dialects (Toxic side) | Egyptian 80, Gulf 48, Levantine 40, MSA 36, Maghrebi 23, Franco 21, Iraqi 19, English 14 |
+| Training data | 8,876 rows: 6,000 HAYAA (40% Toxic, relabels applied), 1,000 OSACT5, batch 1 pairs ×1, batch 2 pairs ×3 |
+| Settings (`scripts/j13_cpu.py`) | start from J11; layers 0–7 frozen (top 4 layers + pooler + classifier trained: 28.9M of 162.8M weights); AdamW lr 3e-5, 1 epoch, batch 16, max length 64 (128 for scoring); threshold on validation A + pairs validation: **0.7104** |
+| Time | 144 min on the laptop CPU (training 45 min, scoring 99 min) |
+| Keep rule (fixed before the run) | HAYAA test F1 drop ≤ 0.01, more pairs caught, Safe called Toxic ≤ 10% → **J13 replaces J11** |
+
+| | J11 | **J13** |
+|---|---|---|
+| HAYAA test F1 (precision / recall) | 0.7574 (0.722 / 0.796) | **0.7482** (0.731 / 0.766) |
+| HAYAA validation B F1 | 0.7610 | 0.7474 |
+| Batch 1 test pairs: Toxic caught / Safe called Toxic | 42.5% / 0% | **54.8% / 0%** |
+| Batch 2 test pairs: Toxic caught / Safe called Toxic | 54.8% / 21.4% | **83.3% / 4.8%** |
+
+Results: `j13_out/j13_results.csv`, per sentence `j13_out/j13_pairs_test.csv`. The trained model is the [v1.1 release file `marbert_j13.zip`](https://github.com/iceltamer/kindify/releases/download/v1.1/marbert_j13.zip).
+
+In the demo, J13 is one of three predictors (with the Weighted and Contextual Ensembles, `kindify/ensemble`); the answer is their majority vote.
 
 ---
 
@@ -103,3 +129,4 @@ Threats went from 2 to 7 of 8, Egyptian indirect insults from 4 to 8 of 10. No n
 | Short English phrases came back from translation as repeated nonsense | Wrong text reached the models | Tested decoding settings; capitalize the fragment, add a full stop, decode greedily, clean the output |
 | The suite found a crash on presentation-form letters (ﻏﺒﻲ) | The demo failed on real input | Unicode NFKC normalization before counting letters |
 | Strict threat patterns matched only 90 HAYAA rows, and few were real threats | Relabelling could not carry the retraining | Raised the hand-written pairs from 300 to 500, making them the main lever |
+| No GPU for the second retraining | J13 had to run on an 8 GB laptop | Partial freezing (top 4 layers), 6,000 HAYAA rows, max length 64, a detached process that saves each stage |

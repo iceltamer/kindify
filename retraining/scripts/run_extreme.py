@@ -1,11 +1,11 @@
-"""Run our Kindify models (kindify_predict.py, unchanged) on the Extreme Testing Suite."""
+"""Run our Kindify models (kindify/models.py, unchanged) on the Extreme Testing Suite."""
 import sys, collections
 from pathlib import Path
 import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # project root
 from extreme_suite import CASES
-import kindify_predict as k
+from kindify import models as k
 
 m = k.Kindify()
 idx = [i for i, (_, t, _) in enumerate(CASES) if t.strip()]          # our app refuses empty input
@@ -23,7 +23,7 @@ for n, (sec, t, e) in enumerate(CASES, 1):
         r.update({x: "(empty: app asks for text)" for x in ("LR", "SVM", "MARBERTv2", "majority")})
     rows.append(r)
 df = pd.DataFrame(rows)
-out = Path(Path(__file__).resolve().parents[1] / "suite_results_before.csv")
+out = Path(Path(__file__).resolve().parents[2] / "results" / "retraining" / "suite_results_before.csv")
 df.to_csv(out, index=False, encoding="utf-8-sig")
 
 bin_ = df[df.expected.isin(["T", "S"])]

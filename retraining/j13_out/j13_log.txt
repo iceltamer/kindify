@@ -1,0 +1,40 @@
+[  0.2 min] training set 8,876 rows (41.7% toxic): HAYAA 6,000, OSACT5 1,000, old pairs 694 x1, new pairs 394 x3; threads 6
+[  1.4 min] training 28.9M of 162.8M weights
+[  1.4 min]   16/8,876 rows, loss 0.3687
+[  4.5 min]   816/8,876 rows, loss 0.3855
+[ 10.1 min]   1,616/8,876 rows, loss 0.3674
+[ 14.8 min]   2,416/8,876 rows, loss 0.3401
+[ 18.5 min]   3,216/8,876 rows, loss 0.3347
+[ 25.4 min]   4,016/8,876 rows, loss 0.3364
+[ 30.1 min]   4,816/8,876 rows, loss 0.3246
+[ 33.3 min]   5,616/8,876 rows, loss 0.3265
+[ 36.5 min]   6,416/8,876 rows, loss 0.3164
+[ 39.5 min]   7,216/8,876 rows, loss 0.3177
+[ 42.3 min]   8,016/8,876 rows, loss 0.3151
+[ 45.1 min]   8,816/8,876 rows, loss 0.3141
+[ 45.4 min]     scored 64/20,000
+[ 51.5 min]     scored 12,864/20,000
+[ 62.7 min] saved C:\Users\user\OneDrive\Desktop\NLPproject26\retraining\j13_out\marbert_j13: threshold 0.7104, best F1 on valA + pairs validation 0.7572
+[ 62.8 min]     scored 64/20,000
+[ 67.7 min]     scored 12,864/20,000
+[ 75.2 min]     scored 64/99,759
+[ 77.8 min]     scored 12,864/99,759
+[ 81.5 min]     scored 25,664/99,759
+[ 86.0 min]     scored 38,464/99,759
+[ 92.1 min]     scored 51,264/99,759
+[ 98.8 min]     scored 64,064/99,759
+[107.1 min]     scored 76,864/99,759
+[118.0 min]     scored 89,664/99,759
+Model                           J11    J13
+Threshold                     0.845  0.710
+HAYAA test F1                 0.757  0.748
+HAYAA test precision          0.722  0.731
+HAYAA test recall             0.796  0.766
+HAYAA val B F1                0.761  0.747
+all pairs: toxic caught       0.470  0.652
+all pairs: safe called toxic  0.078  0.017
+old pairs: toxic caught       0.425  0.548
+old pairs: safe called toxic  0.000  0.000
+new pairs: toxic caught       0.548  0.833
+new pairs: safe called toxic  0.214  0.048
+[144.1 min] keep rule: J13 REPLACES J11

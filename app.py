@@ -1,34 +1,43 @@
-"""Kindify | لُطف demo: type a comment, see what the three models decide.
+"""Kindify | لُطف demo: type a comment; three predictors give their verdicts and the answer is their majority (2 of 3).
 
     python app.py        then open http://127.0.0.1:7860
 
-Runs the models the report evaluates (kindify_predict.py). No phrase rules override the models,
-and nothing typed is saved.
+Predictors: MARBERTv2 (J13, kindify/models.py), the Weighted Ensemble and the Contextual Ensemble (kindify/ensemble).
+No phrase rules override the models,
+and successful runs are saved only on this computer, in the Run History tab
+(data/kindify_history.sqlite3; clear it there or delete the file).
 
-The demo layer in kindify_extras.py (input checks, cleaning, English/Franco translation and the
-overall answer) is NOT part of the evaluated models.
+The input layer in kindify/ (cleaning.py: input checks and cleaning; preprocessing/: disguised words, typos,
+slang; translation.py: English/Franco -> Arabic) is NOT
+part of the evaluated models.
 """
 import base64
 import html
+import sqlite3
 import threading
 from pathlib import Path
 
 import gradio as gr
 
-import kindify_extras as X
-from kindify_predict import Kindify, prep
+from kindify import cleaning, ensemble, translation
+from kindify.history import HistoryStore
+from kindify.models import Kindify
+from kindify.preprocessing import process
 
 BASE = Path(__file__).resolve().parent
 LOGO = BASE / "assets" / "kindify_logo.png"
 
-# Test-set Toxic F1 (99,759 texts): Phase F of Milestone3_Notebook.ipynb for LR/SVM; J12 (log step 106) for MARBERTv2 (J11).
+# Name, description, reported score (MARBERTv2: retraining/j13_out/j13_results.csv; ensembles: their own validation reports).
 MODELS = {
-    "MARBERTv2": ("MARBERTv2", "Primary fine-tuned transformer, retrained in Phase J", 0.757),
-    "LR": ("Logistic Regression", "Hybrid TF-IDF + MARBERTv2 vectors", 0.736),
-    "SVM": ("Linear SVM", "Hybrid TF-IDF + MARBERTv2 vectors", 0.734),
+    "MARBERTv2": ("MARBERTv2 (J13)", "Fine-tuned transformer, retrained with contrast pairs",
+                  "HAYAA test Toxic F1 (99,759 texts): 0.748"),
+    "Weighted": ("Weighted Ensemble", "Calibrated LR + SVM + MARBERTv2-S4 (weights 0.1 / 0.1 / 0.8)",
+                 "HAYAA validation Toxic F1 (798 texts): 0.711"),
+    "Contextual": ("Contextual Ensemble", "Weighted Ensemble + local SVM + embedding LR",
+                   "HAYAA sample Toxic F1 (500 texts): 0.725"),
 }
-ORDER = ["MARBERTv2", "LR", "SVM"]
-BANNER = {"Toxic": "#7f1d3f", "Safe": "#16a34a", "Context-dependent": "#4c1d95", "Unsupported": "#4b5563"}
+ORDER = ["MARBERTv2", "Weighted", "Contextual"]   # the answer is the majority of these three verdicts
+BANNER = {"Toxic": "#7f1d3f", "Non-toxic": "#16a34a", "Unsupported": "#4b5563"}
 
 CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
@@ -65,10 +74,10 @@ footer{display:none!important}
 """
 
 EMPTY = "<div class='kf-empty'>Your classification results will appear here.</div>"
-NOTE = ("<p class='kf-note'>These explanations describe each model's threshold-based decision. "
-        "They are not a claim about which words caused the prediction. "
-        "A Safe result does not guarantee that a comment is harmless. "
-        "Input checks, cleaning, translation and the overall result are a demo layer around the models, "
+NOTE = ("<p class='kf-note'>Each card shows one predictor's score and threshold; the result is the majority of the "
+        "three verdicts. They are not a claim about which words caused the prediction. "
+        "A Non-toxic result does not guarantee that a comment is harmless. "
+        "Input checks, input processing, cleaning and translation are a demo layer around the model, "
         "not part of the evaluated models.</p>")
 
 
@@ -87,52 +96,44 @@ K = None
 _LOCK = threading.Lock()
 
 
+HISTORY = None
+_HISTORY_LOCK = threading.Lock()
+
+
+def get_history():
+    global HISTORY
+    with _HISTORY_LOCK:
+        if HISTORY is None:
+            HISTORY = HistoryStore()
+    return HISTORY
+
+
 def get_predictor():
     global K
     with _LOCK:
         if K is None:
-            K = Kindify()
+            K = Kindify(ensembles=True)    # J13 + LR, SVM, frozen encoder and S4 for the two ensembles
     return K
 
 
-def word_signals(k, key, text, toxic):
-    """Strongest word-level TF-IDF contributions of a linear model (LR/SVM) for this text.
-    Read-only use of the saved model; the score itself comes from kindify_predict.py."""
-    m = k.b["models"].get(key)
-    if m is None:
-        return []
-    vec = k.b["word_vec"]
-    names = vec.get_feature_names_out()
-    row = vec.transform([prep(text, **k.b["prep"])])
-    coef = m["clf"].coef_.reshape(-1)[:len(names)]
-    contrib = row.multiply(coef).tocsr()
-    items = sorted(zip(contrib.indices, contrib.data), key=lambda x: abs(x[1]), reverse=True)
-    want = (lambda c: c > 0) if toxic else (lambda c: c < 0)
-    return [str(names[i]) for i, c in items if want(c) and len(str(names[i]).strip()) >= 2][:3]
-
-
-def explain_one(key, r, terms):
+def explain_one(key, r):
     score, th = r["score"], r["threshold"]
     if r["score_type"] == "probability":
         metric = f"Toxicity probability: {score:.3f}; decision threshold: {th:.3f}."
     else:
         metric = f"Decision margin: {score:+.3f}; decision boundary: {th:+.3f}."
     verdict = ("The score is at or above this model's threshold, so this model labels the input Toxic." if r["toxic"] else
-               "The score is below this model's threshold, so this model labels the input Safe.")
+               "The score is below this model's threshold, so this model labels the input Non-toxic.")
     confidence = ("The score is close to the threshold, so this result is borderline." if abs(score - th) < 0.08 else
                   "The score is separated from the threshold for this model.")
-    if terms:
-        quoted = ", ".join(f"‘{t}’" for t in terms)
-        evidence = (f" Strongest word-level signals supporting this decision: {quoted}." if r["toxic"] else
-                    f" Strongest word-level signals pushing toward Safe: {quoted}.")
-    elif key == "MARBERTv2":
+    if key == "MARBERTv2":
         evidence = " This transformer does not expose reliable word-level reasons; the explanation is based on its score and threshold."
     else:
-        evidence = " No strong readable word-level signals were found; the model also uses character and MARBERTv2 embedding features."
+        evidence = " Weighted parts of the score: " + ", ".join(f"{n} {v:.3f}" for n, v in r.get("contributions", {}).items()) + "."
     return f"{verdict} {metric} {confidence}{evidence}"
 
 
-def card(key, r, terms):
+def card(key, r):
     name, subtitle, f1 = MODELS[key]
     score, th = r["score"], r["threshold"]
     color = "#fb7185" if r["toxic"] else "#a78bfa"
@@ -143,50 +144,140 @@ def card(key, r, terms):
         pos, tpos = ((max(-2, min(2, x)) + 2) / 4 * 100 for x in (score, th))
         nums = f"<span>Margin <b>{score:+.3f}</b></span><span>Boundary {th:+.3f}</span>"
     return (f"<div class='kf-card'><h3>{html.escape(name)}</h3><div class='kf-sub'>{html.escape(subtitle)}</div>"
-            f"<span class='kf-pill' style='background:{color}25;color:{color}'>{'Toxic' if r['toxic'] else 'Safe'}</span>"
+            f"<span class='kf-pill' style='background:{color}25;color:{color}'>{'Toxic' if r['toxic'] else 'Non-toxic'}</span>"
             f"<div class='kf-bar'><div class='kf-fill' style='width:{pos:.1f}%;background:{color}'></div>"
             f"<div class='kf-th' style='left:calc({tpos:.1f}% - 1px)'></div></div>"
-            f"<div class='kf-nums'>{nums}</div><div class='kf-explain'>{html.escape(explain_one(key, r, terms))}</div>"
-            f"<div class='kf-sub'>Reported test Toxic F1: {f1:.3f}</div></div>")
+            f"<div class='kf-nums'>{nums}</div><div class='kf-explain'>{html.escape(explain_one(key, r))}</div>"
+            f"<div class='kf-sub'>{html.escape(f1)}</div></div>")
 
 
 def banner(title, detail):
-    return (f"<div class='kf-banner' style='background:{BANNER[title]}'><span>Overall result: {title}</span>"
+    return (f"<div class='kf-banner' style='background:{BANNER[title]}'><span>Result: {title}</span>"
             f"<span>{html.escape(detail)}</span></div>")
 
 
+def model_inputs(text):
+    """(text for LR/SVM, text for MARBERTv2, translated-from) through the demo layer, or None if nothing is left."""
+    try:
+        sent, kind = translation.to_arabic(cleaning.normalize(text))
+    except translation.TranslationError:
+        return None
+    if cleaning.check_input(sent)[0] != "ok":
+        return None
+    # MARBERTv2 (J11) was trained with emojis, so it gets the text with emojis kept (J12 evaluated it this way).
+    return sent, (cleaning.normalize(text, keep_emoji=True) if not kind else sent), kind
+
+
+def combine(r_orig, r_proc, w):
+    """Dual input: per model, score = (1 - w) * original + w * processed, w = confidence of the corrections.
+    A weighted mean, never the maximum, so a disguise or a typo cannot add toxicity by itself."""
+    res = {}
+    for key, a in r_orig.items():
+        b = r_proc[key]; s = (1 - w) * a["score"] + w * b["score"]
+        res[key] = {**a, "score": s, "toxic": bool(s >= a["threshold"])}
+    return res
+
+
+def processing_html(proc):
+    if not proc["changed"]:
+        return ""
+    fixes = ", ".join(f"‘{html.escape(a)}’ → ‘{html.escape(b)}’" for a, b, t, c in proc["corrections"][:6])
+    kinds = ", ".join(m.replace("_", " ") for m in proc["manipulations"])
+    return (f"<div class='kf-translation'><b>Input processing</b> (detected: {html.escape(kinds)}; "
+            f"confidence {proc['confidence']:.2f})<br>{html.escape(proc['normalized'])}"
+            + (f"<br><span class='kf-note'>{fixes}</span>" if fixes else "")
+            + "<br><span class='kf-note'>Both the original and the processed text were scored; the score shown is their "
+              "confidence-weighted average.</span></div>")
+
+
+def predictors(k, ok):
+    """The three predictors for each input path: J13's score, and the two ensembles (built on LR, SVM and S4)."""
+    out = k.predict([p[0] for p in ok], ft_texts=[p[1] for p in ok])
+    frozen = k.last_frozen
+    res = []
+    for i, (r, p) in enumerate(zip(out, ok)):
+        w = ensemble.weighted(r)
+        res.append({"MARBERTv2": r["MARBERTv2"], "Weighted": w, "Contextual": ensemble.contextual(p[0], frozen[i:i + 1], w)})
+    return res
+
+
+def predict_text(text):
+    """Full app path for one text: (results of the three predictors, number of Toxic votes, processing info, inputs used)
+    or None when nothing is left to classify. Used by classify() and by eval/run_dev_sets.py."""
+    proc = process(text)
+    paths = [model_inputs(text)] + ([model_inputs(proc["normalized"])] if proc["changed"] else [])
+    ok = [p for p in paths if p]
+    if not ok:
+        return None
+    out = predictors(get_predictor(), ok)
+    results = combine(out[0], out[1], proc["confidence"]) if len(ok) == 2 else out[0]
+    return results, sum(results[key]["toxic"] for key in ORDER), proc, ok
+
+
 def classify(text):
-    status, msg = X.check_input(text or "")
+    status, msg = cleaning.check_input(text or "")
     if status == "empty":
         return "<div class='kf-empty'>Enter Arabic, English, or Franco-Arabic text to begin.</div>"
     if status == "too_long":
         return "<div class='kf-empty'>Please keep the comment under 2,000 characters.</div>"
     if status == "emoji_only":
-        return banner("Context-dependent", "Emoji-only input: the models were trained on text without emojis.")
+        return banner("Unsupported", "Emoji-only input: there are no words to classify.")
     if status != "ok":
         return banner("Unsupported", msg)
-    sent, kind = X.to_arabic(X.normalize(text))
-    if X.check_input(sent)[0] != "ok":
-        return banner("Unsupported", "Nothing left to classify after translation.")
+    # Input processing (kindify/preprocessing): undo disguises and typos (s.t.u.p.1.d, انتغبي, ڪلب ...). No word list decides
+    # toxicity; the models still decide. The original and the processed text are both scored (dual input).
     try:
-        k = get_predictor()
-        # MARBERTv2 (J11) was trained with emojis, so it gets the text with emojis kept (J12 evaluated it this way).
-        ft_sent = X.normalize(text, keep_emoji=True) if not kind else sent
-        results = k.predict([sent], ft_texts=[ft_sent])[0]
+        got = predict_text(text)
     except Exception as exc:
         return f"<div class='kf-empty'>The models could not process this input: {html.escape(str(exc))}</div>"
-
-    title, reason = X.overall(results)
-    detail = f"The text needs context: {reason}." if title == "Context-dependent" else "MARBERTv2, LR and SVM agree."
+    if got is None:
+        return banner("Unsupported", "Nothing left to classify after translation.")
+    results, votes, proc, ok = got
+    sent, kind = ok[-1][0], ok[-1][2]
+    title = "Toxic" if votes >= 2 else "Non-toxic"      # majority of the three predictors
+    detail = f"{votes} of 3 predictors say Toxic"
     translation = ""
     if kind:
         translation = (f"<div class='kf-translation'><b>Arabic text used for classification (converted from {kind})</b>"
                        f"<br>{html.escape(sent)}</div>")
-    cards = "".join(card(key, results[key], word_signals(k, key, sent, results[key]["toxic"]))
-                    for key in ORDER if key in results)
-    missing = ("<p class='kf-note'>No fine-tuned MARBERTv2 checkpoint (marbert_j11 or marbert_S4) was found, so only LR and SVM are shown.</p>"
-               if "MARBERTv2" not in results else "")
-    return banner(title, detail) + translation + f"<div class='kf-grid'>{cards}</div>" + missing + NOTE
+    processing = processing_html(proc)
+    cards = "".join(card(key, results[key]) for key in ORDER)
+    missing = ""
+    history_notice = ""
+    try:
+        get_history().save(text, sent, kind, title, results)
+    except (sqlite3.Error, OSError) as exc:
+        history_notice = ("<p class='kf-note'>The result is shown, but this run could not be saved to Run History: "
+                          f"{html.escape(str(exc))}</p>")
+    return (banner(title, detail) + processing + translation + f"<div class='kf-grid'>{cards}</div>" + missing
+            + history_notice + NOTE)
+
+
+def history_html():
+    try:
+        rows = get_history().list_runs()
+    except (sqlite3.Error, OSError) as exc:
+        return f"<div class='kf-empty'>Run History is unavailable: {html.escape(str(exc))}</div>"
+    if not rows:
+        return "<div class='kf-empty'>No saved runs yet.</div>"
+    cards = []
+    for row in rows:
+        scores = " · ".join(f"{html.escape(MODELS.get(k, (k,))[0])}: {'Toxic' if v['toxic'] else 'Non-toxic'} "
+                            f"({v['score']:.3f}, threshold {v['threshold']:.3f})" for k, v in row["results"].items())
+        used = (f"<div class='kf-note'>Text used: {html.escape(row['arabic_text'])}</div>"
+                if row["arabic_text"] != row["input_text"] else "")
+        cards.append(f"<div class='kf-card'><div class='kf-sub'>{html.escape(row['created_at'])} · "
+                     f"{html.escape(row['input_language'])}</div><div>{html.escape(row['input_text'])}</div>{used}"
+                     f"<p><b>{html.escape(row['overall'])}</b></p><div class='kf-note'>{scores}</div></div>")
+    return "<div class='kf-grid'>" + "".join(cards) + "</div>"
+
+
+def clear_history():
+    try:
+        get_history().clear()
+    except (sqlite3.Error, OSError) as exc:
+        return f"<div class='kf-empty'>Could not clear Run History: {html.escape(str(exc))}</div>"
+    return history_html()
 
 
 with gr.Blocks(title="Kindify | Arabic Toxicity Detector") as demo:
@@ -200,16 +291,17 @@ with gr.Blocks(title="Kindify | Arabic Toxicity Detector") as demo:
 
 **What do the results mean?**
 
-- **Safe:** No strong hurtful language was detected.
-- **Toxic:** The wording may be insulting or hurtful.
-- **Context-dependent:** The models disagree or the score is close to the threshold, so the situation could change the meaning. Emoji-only input is also shown as Context-dependent.
-- **Unsupported:** There are no real words to check (only symbols, numbers, a link or one repeated letter).
+- **Toxic:** at least two of the three predictors (MARBERTv2, the Weighted Ensemble and the Contextual Ensemble) scored the text at or above their thresholds: the wording may be insulting or hurtful.
+- **Non-toxic:** at most one predictor flagged it: no strong hurtful language was detected.
+- **Unsupported:** There are no real words to check (only emojis, symbols, numbers, a link or one repeated letter).
 
-MARBERTv2 was retrained after Milestone 3 (Phase J) with extra examples of threats and indirect insults. It now catches far more of them, while its F1 on the HAYAA test set changed only from 0.764 to 0.757.
+Each predictor shows its score and its threshold, chosen on validation data (MARBERTv2: 0.710).
+
+MARBERTv2 was retrained twice after Milestone 3 (J11, then J13) with toxic/safe contrast pairs in many dialects. It now catches most threats and indirect insults in held-out pairs (83% of the newest set, 7% before), while its F1 on the HAYAA test set changed from 0.7645 to 0.748.
 
 Words can be tricky: dialect and context matter. Treat the result as a helpful signal, not a final verdict.
 
-Messages are analyzed on this computer. Model files may download the first time you use them. Nothing you type is saved."""
+Messages are analyzed on this computer. Model files may download the first time you use them. Successful classifications are saved on this computer only, in the Run History tab, where you can clear them."""
         )
 
     with gr.Tab("Classify"):
@@ -230,17 +322,28 @@ Messages are analyzed on this computer. Model files may download the first time 
 
         with gr.Accordion("Understanding the results", open=False):
             gr.Markdown(
-                "Each model compares its score with its validation threshold. The overall result is Toxic or Safe when "
-                f"all three models agree and MARBERTv2's score is not close to its threshold (within {X.CONTEXT_BAND:.0%} of the gap "
-                "from the threshold to 0 or to 1); otherwise it "
-                "is Context-dependent. Before the models, the text is cleaned the way HAYAA's training text already is "
+                "The result is the majority vote of three predictors: MARBERTv2 (J13), the Weighted Ensemble (calibrated "
+                "LR, SVM and MARBERTv2-S4 scores) and the Contextual Ensemble (the Weighted Ensemble plus a local SVM and an "
+                "embedding LR). Each is Toxic if its score is at or above its own validation threshold. Input processing first undoes common disguises and typos (s.t.u.p.1.d, spaced or joined "
+                "words, look-alike letters, leetspeak, texting slang such as 'u r'). It never decides toxicity itself; when it "
+                "changes the text, both versions are scored and the score is their average, weighted by how confident "
+                "the corrections are. Then the text is cleaned the way HAYAA's training text already is "
                 "(no diacritics, tatweel, stretched letters, emojis or invisible characters); MARBERTv2 keeps emojis, because its retraining data had them. English is translated with "
-                "OPUS-MT (Helsinki-NLP/opus-mt-en-ar) and Franco-Arabic is converted with a number-to-letter converter and "
+                "OPUS-MT (Helsinki-NLP/opus-mt-tc-big-en-ar) and Franco-Arabic is converted with a number-to-letter converter and "
                 "a word list. Translation can change slang and local meaning, so review the converted text before relying on a result.")
 
         btn.click(classify, box, out)
         box.submit(classify, box, out)
         clear.click(lambda: EMPTY, None, out)
+
+    with gr.Tab("Run History"):
+        gr.Markdown("Successful classifications are saved on this computer only (`data/kindify_history.sqlite3`), newest first.")
+        with gr.Row():
+            refresh_history = gr.Button("Refresh")
+            clear_all = gr.Button("Clear history")
+        history_out = gr.HTML(history_html())
+        refresh_history.click(history_html, None, history_out)
+        clear_all.click(clear_history, None, history_out)
 
 
 if __name__ == "__main__":

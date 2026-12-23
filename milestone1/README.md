@@ -1,6 +1,6 @@
 # Milestone 1: Problem Definition, Dataset and Exploration
 
-Milestone 1 (submitted 6 November 2026) defined the problem, chose the dataset, explored it and fixed the preprocessing plan. Everything later in the project builds on these decisions. The full write-up is in the final report (`reports/Kindify_Final_Report.docx`).
+Milestone 1 (submitted 6 November 2026) defined the problem, chose the dataset, explored it and fixed the preprocessing plan. Everything later in the project builds on these decisions. The full write-up is in the final report (`reports/documents/Kindify_Final_Report.docx`).
 
 ---
 

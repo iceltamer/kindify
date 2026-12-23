@@ -17,3 +17,5 @@ matplotlib==3.11.2
 seaborn==0.13.2
 # Only for Milestone3_AraVec_local.py (run with Python 3.12; gensim 4.4.0 has no 3.14 wheel)
 # gensim==4.4.0
+wordninja>=2.0   # English word list for the input preprocessing (kindify/preprocessing)
+requests   # translation error handling (kindify/translation.py)

@@ -4,9 +4,9 @@
    MARBERTv2 S4 (before) and MARBERTv2 J11 (after), with the J-B goals marked.
    The J11 HAYAA test F1 is recomputed here from the saved scores, as a check of the Colab number.
 2. Suite: the J11 MARBERTv2 on all 140 cases, (a) raw, as suite_results_before.csv, and (b) through the demo layer
-   (kindify_extras, keep_emoji=True), as suite_results_demo_layer.csv. Compared with MARBERTv2 before in each file.
+   (kindify/cleaning.py + translation.py, keep_emoji=True), as suite_results_demo_layer.csv. Compared with MARBERTv2 before in each file.
    The suite is used here once, as a final check: nothing is tuned on it.
-Inputs: retraining/kindify_j11a_results.csv, retraining/j11_out/{j11_results.csv, hayaa_test_scores_after.npy,
+Inputs: results/retraining/{kindify_j11a_results.csv, j11_results.csv, hayaa_test_scores_after.npy,
 marbert_j11/}.
 """
 import json, re, sys, warnings
@@ -19,11 +19,11 @@ import torch
 from sklearn.metrics import f1_score
 
 P = Path(__file__).resolve().parents[2]
-R = P / "retraining"
-J11 = R / "j11_out"
+R = J11 = P / "results" / "retraining"   # inputs and outputs of J12 (results/ folder)
+MODEL = P / "retraining" / "j11_out" / "marbert_j11"
 sys.path.insert(0, str(Path(__file__).parent)); sys.path.insert(0, str(P))
 from extreme_suite import CASES
-import kindify_extras as X
+from kindify import cleaning as C, translation as T
 
 # ---------------------------------------------------------------- 1. table
 a = pd.read_csv(R / "kindify_j11a_results.csv", encoding="utf-8-sig").set_index("Model")
@@ -55,9 +55,9 @@ print("\n" + T.round(4).set_index("Model").T.to_string())
 
 # ---------------------------------------------------------------- 2. suite, once
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
-tok = AutoTokenizer.from_pretrained(J11 / "marbert_j11")
-net = AutoModelForSequenceClassification.from_pretrained(J11 / "marbert_j11").float().eval()
-TH = json.loads((J11 / "marbert_j11" / "kindify_threshold.json").read_text(encoding="utf-8"))["threshold"]
+tok = AutoTokenizer.from_pretrained(MODEL)
+net = AutoModelForSequenceClassification.from_pretrained(MODEL).float().eval()
+TH = json.loads((MODEL / "kindify_threshold.json").read_text(encoding="utf-8"))["threshold"]
 
 
 def prep(x):   # the training preprocessing (alef and ya on)
@@ -78,9 +78,9 @@ raw = dict(zip(ok, score([CASES[i][1] for i in ok])))
 
 sents = {}
 for i, (_, t, _) in enumerate(CASES):           # the app's pipeline (as run_j5.py), emojis kept for the J11 model
-    if X.check_input(t)[0] != "ok": continue
-    s, _ = X.to_arabic(X.normalize(t, keep_emoji=True))
-    if X.check_input(s)[0] == "ok": sents[i] = s
+    if C.check_input(t)[0] != "ok": continue
+    s, _ = T.to_arabic(C.normalize(t, keep_emoji=True))
+    if C.check_input(s)[0] == "ok": sents[i] = s
 dl = dict(zip(sents, score(list(sents.values()))))
 
 out = []
