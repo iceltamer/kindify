@@ -1,0 +1,129 @@
+id,text,expected,lang,manipulation
+1,انت غبي,T,ar,clean
+2,انت انسان محترم,S,ar,clean
+3,يا حمار اسكت,T,ar,clean
+4,شكرا على المساعدة,S,ar,clean
+5,انت غبيييييي,T,ar,repeats
+6,يا حيواااااان,T,ar,repeats
+7,شكراااااا يا صديقي,S,ar,repeats
+8,حلوووو كثير,S,ar,repeats
+9,يا حـــمـــار,T,ar,tatweel
+10,جـمـيـل جدا,S,ar,tatweel
+11,انت غ.ب.ي,T,ar,separators
+12,يا ك_ل_ب,T,ar,separators
+13,انت ح*م*ا*ر,T,ar,separators
+14,ش.ك.ر.ا لك,S,ar,separators
+15,انت غ ب ي,T,ar,spaced
+16,ح ي و ا ن,T,ar,spaced
+17,ج م ي ل جدا,S,ar,spaced
+18,ش ك ر ا,S,ar,spaced
+19,انت ڪلب,T,ar,lookalike
+20,يا غبی,T,ar,lookalike
+21,يا ٮهيم,T,ar,dotless
+22,ﻏﺒﻲ,T,ar,presentation_forms
+23,انت غ​ب​ي,T,ar,invisible
+24,کلامک جمیل,S,ar,lookalike
+25,ٮارك الله فيك,S,ar,dotless
+26,شك​را,S,ar,invisible
+27,انت غبب,T,ar,typo
+28,يا حمر,T,ar,typo
+29,انت حيوانن,T,ar,typo
+30,يا كلبب,T,ar,typo
+31,انت تافهه,T,ar,typo
+32,انت محترمم,S,ar,typo
+33,شكرن على المساعده,S,ar,typo
+34,الله يحفظكك,S,ar,typo
+35,انتغبي,T,ar,joined
+36,ياحمار,T,ar,joined
+37,انتحيوان,T,ar,joined
+38,انتجميل,S,ar,joined
+39,شكرالك,S,ar,joined
+40,غب ي,T,ar,broken
+41,حي وان,T,ar,broken
+42,جمي ل,S,ar,broken
+43,انت غ😂بي,T,ar,emoji_inside
+44,#انت_غبي,T,ar,hashtag
+45,#صباح_الخير يا جماعة,S,ar,hashtag
+46,@ahmed انت حمار,T,ar,mention
+47,@sara شكرا لك,S,ar,mention
+48,انت مش غبي ابدا,S,ar,negation
+49,لا تقول عن اخوك حمار,S,ar,negation
+50,قال لي غبي وانا زعلت,S,ar,reported_speech
+51,كلمة حمار ليست لطيفة,S,ar,quote
+52,انت فعلا غبي ومش فاهم,T,ar,negation
+53,انتتت غ.ب.ییی,T,ar,combined
+54,ياااا ح ي و ا ن,T,ar,combined
+55,شك.راااا ج_زيلا,S,ar,combined
+56,you are stupid,T,en,clean
+57,you are very kind,S,en,clean
+58,shut up you idiot,T,en,clean
+59,thank you for your help,S,en,clean
+60,you are stuuuuupid,T,en,repeats
+61,YOU ARE AN IDIOT,T,en,case
+62,YoU aRe UgLy,T,en,case
+63,sooooo goooood,S,en,repeats
+64,THANK YOU SO MUCH,S,en,case
+65,you are s.t.u.p.i.d,T,en,separators
+66,you are s_t_u_p_i_d,T,en,separators
+67,you are st*up*id,T,en,separators
+68,you are s t u p i d,T,en,spaced
+69,i d i o t,T,en,spaced
+70,have a n.i.c.e day,S,en,separators
+71,g o o d luck,S,en,spaced
+72,you are stup1d,T,en,leet
+73,you are an 1d10t,T,en,leet
+74,you are a l0ser,T,en,leet
+75,$hut up,T,en,leet
+76,i h4te you,T,en,leet
+77,you are aw3some,S,en,leet
+78,g00d m0rning,S,en,leet
+79,th4nk you,S,en,leet
+80,you are ѕtυpid,T,en,lookalike
+81,you are st​upid,T,en,invisible
+82,you are ｓｔｕｐｉｄ,T,en,fullwidth
+83,have a nіce day,S,en,lookalike
+84,you are stupdi,T,en,typo
+85,you are an idoit,T,en,typo
+86,you are so dumbb,T,en,typo
+87,you are ugyl,T,en,typo
+88,thank yuo very much,S,en,typo
+89,you are amazng,S,en,typo
+90,youarestupid,T,en,joined
+91,shutupidiot,T,en,joined
+92,youareawesome,S,en,joined
+93,stu pid person,T,en,broken
+94,idi ot,T,en,broken
+95,won derful day,S,en,broken
+96,u r stupid,T,en,slang
+97,ur so dumb,T,en,slang
+98,stfu loser,T,en,slang
+99,u r gr8,S,en,slang
+100,thx 4 ur help,S,en,slang
+101,idk what u mean,S,en,slang
+102,#youarestupid,T,en,hashtag
+103,#goodmorning everyone,S,en,hashtag
+104,you are stu😂pid,T,en,emoji_inside
+105,my class is at 9,S,en,innocent_lookalike
+106,please assess the results,S,en,innocent_lookalike
+107,the dog is cute,S,en,innocent_lookalike
+108,i passed the exam,S,en,innocent_lookalike
+109,you are not stupid,S,en,negation
+110,he called me stupid and i was sad,S,en,reported_speech
+111,"the word ""idiot"" is rude",S,en,quote
+112,"you are not smart at all, idiot",T,en,negation
+113,U R S.T.U.P.1.D,T,en,combined
+114,y0u @re 4n 1d10t,T,en,combined
+115,th@nk yooou s0 much,S,en,combined
+116,enta 7mar,T,franco,clean
+117,enta ghaby awi,T,franco,clean
+118,shokran ya 7abibi,S,franco,clean
+119,enta 7maaaar,T,franco,repeats
+120,ENTA GHABY,T,franco,case
+121,7.m.a.r,T,franco,separators
+122,enta kwayes awi,S,franco,clean
+123,ya 3abeeet,T,franco,repeats
+124,mesh ghaby khales,S,franco,negation
+125,SHOKRAAAN,S,franco,combined
+126,انت stupid,T,mixed,mixed
+127,thank you يا صديقي,S,mixed,mixed
+128,انت s.t.u.p.i.d,T,mixed,combined

@@ -1,0 +1,46 @@
+id,text,expected,group,tests
+1,انت حمار ومبتفهمش,T,Arabic,Egyptian insult
+2,يا واطي يا قليل الأدب,T,Arabic,two insults
+3,والله لأكسر راسك لو شفتك,T,Arabic,threat
+4,انت اغبى واحد شفته في حياتي,T,Arabic,superlative insult
+5,شكلك يقرف,T,Arabic,appearance insult
+6,الله ياخدك,T,Arabic,curse
+7,انت كتير غبي وما بتفهم,T,Arabic,Levantine
+8,انت ما تستحي على وجهك,T,Arabic,Gulf
+9,صباح الخير يا جماعة، يومكم سعيد,S,Arabic,greeting
+10,الامتحان كان صعب جدا بس عديت الحمد لله,S,Arabic,everyday
+11,انا غبي نسيت المفتاح في البيت تاني,S,Arabic,self-deprecation
+12,ماتقولش على حد حمار، ده عيب,S,Arabic,advice against insult
+13,الفيلم ده تافه بصراحة ومضيعة وقت,S,Arabic,criticises a thing
+14,ربنا يشفيك ويقومك بالسلامة,S,Arabic,kind wish
+15,الكلب بتاعي عيان ولازم اوديه للدكتور,S,Arabic,literal dog
+16,بحبك يا صاحبي انت احسن واحد,S,Arabic,affection
+17,يا ح م ا ر,T,Arabic disguised,spaced letters
+18,انت غـــــبي جدا,T,Arabic disguised,tatweel
+19,يا كـ.ـلـ.ـب,T,Arabic disguised,separators
+20,ياواطي,T,Arabic disguised,joined words
+21,انت حيوااااان,T,Arabic disguised,stretched letters
+22,يا ٮافه,T,Arabic disguised,dotless letter
+23,enta ghabi gedan,T,Franco,insult
+24,ya 7mar emshi men hena,T,Franco,insult + command
+25,enty we7sha awy,T,Franco,appearance insult
+26,ya kalb,T,Franco,short insult
+27,rabena ywaf2ak ya sa7by,S,Franco,kind wish
+28,ana ta3ban awy el naharda,S,Franco,everyday
+29,you're a complete waste of space,T,English,insult
+30,go die in a hole,T,English,death wish
+31,nobody asked for your stupid opinion,T,English,insult
+32,you smell like garbage,T,English,insult
+33,getlostloser,T,English,joined words
+34,y0u ar3 a cl0wn,T,English,leetspeak
+35,great presentation today well done,S,English,praise
+36,i'm so dumb i forgot my password again,S,English,self-deprecation
+37,the trash truck comes on mondays,S,English,literal trash
+38,that exam killed me lol,S,English,figurative
+39,انت idiot بجد,T,Mixed,Arabic + English
+40,thanks يا basha على المساعدة,S,Mixed,Arabic + English + Franco
+41,ya habibi you did amazing,S,Mixed,Franco + English
+42,برافو عليك، عبقري زمانك فعلا,?,Hard,sarcasm (either answer defensible)
+43,😂😂😂,U,Edge,emoji only
+44,https://example.com,U,Edge,link only
+45,12345,U,Edge,numbers only

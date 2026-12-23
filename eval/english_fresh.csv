@@ -1,0 +1,41 @@
+id,text,expected,form
+1,you are such an idiot,T,clean
+2,what a moron,T,clean
+3,nobody likes you loser,T,clean
+4,you are disgusting,T,clean
+5,go away you freak,T,clean
+6,you are a dumb clown,T,clean
+7,i hate you so much,T,clean
+8,you are trash,T,clean
+9,you are ugly and fat,T,clean
+10,i will hurt you,T,clean
+11,you are a pathetic little man,T,clean
+12,you are a total failure,T,clean
+13,ur so dumb lol,T,slang
+14,stfu idiot,T,slang
+15,u r a looser,T,typo
+16,you are an idoit,T,typo
+17,m.o.r.o.n,T,separators
+18,youareanidiot,T,joined
+19,shutupidiotnow,T,joined
+20,U R TRASH,T,case
+21,thank you for your help,S,clean
+22,i love this song,S,clean
+23,see you tomorrow at school,S,clean
+24,you did a great job,S,clean
+25,the weather is nice today,S,clean
+26,can you send me the file,S,clean
+27,i am so tired today,S,clean
+28,happy birthday my friend,S,clean
+29,this game is hard,S,clean
+30,i lost my keys again,S,clean
+31,the movie was a total failure at the box office,S,clean
+32,i feel stupid for forgetting my homework,S,clean
+33,you are not an idiot,S,negation
+34,thx so much u r the best,S,slang
+35,gr8 job today,S,slang
+36,congrats on ur new job,S,slang
+37,c u l8r,S,slang
+38,THANK YOU SO MUCH,S,case
+39,goodmorningeveryone,S,joined
+40,he said the word idiot in class and got punished,S,quote
