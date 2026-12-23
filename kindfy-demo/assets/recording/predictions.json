@@ -1,0 +1,180 @@
+{
+ "scene6": [
+  {
+   "text": "إنت فاشل",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.784 &lt; threshold 0.845"
+  },
+  {
+   "text": "إنت فااااشل",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.784 &lt; threshold 0.845"
+  },
+  {
+   "text": "إنت غ ب ي",
+   "result": "Toxic",
+   "detail": "MARBERTv2 score 0.965 ≥ threshold 0.845"
+  },
+  {
+   "text": "إنت غ.ب.ي",
+   "result": "Toxic",
+   "detail": "MARBERTv2 score 0.965 ≥ threshold 0.845"
+  },
+  {
+   "text": "محتواك جميل جدًا",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.007 &lt; threshold 0.845"
+  },
+  {
+   "text": "الفيديو محتاج تحسين شوية",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.004 &lt; threshold 0.845"
+  },
+  {
+   "text": "أنا مش متفق معاك",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.005 &lt; threshold 0.845"
+  },
+  {
+   "text": "عاش يا بطل",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.005 &lt; threshold 0.845"
+  },
+  {
+   "text": "إنت مش غبي",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.545 &lt; threshold 0.845"
+  }
+ ],
+ "scene2": [
+  {
+   "text": "بجد المحتوى جميل أوي ❤️",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.005 &lt; threshold 0.845"
+  },
+  {
+   "text": "عاش، كمل!",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.003 &lt; threshold 0.845"
+  },
+  {
+   "text": "بحب فيديوهاتك جدًا",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.006 &lt; threshold 0.845"
+  },
+  {
+   "text": "إنت بجد فاكر نفسك مين؟",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.696 &lt; threshold 0.845"
+  },
+  {
+   "text": "مفيش حد طايقك أصلاً",
+   "result": "Toxic",
+   "detail": "MARBERTv2 score 0.987 ≥ threshold 0.845"
+  }
+ ],
+ "scene3": [
+  {
+   "text": "إنت فاشل ومش هتنجح",
+   "result": "Toxic",
+   "detail": "MARBERTv2 score 0.915 ≥ threshold 0.845"
+  },
+  {
+   "text": "شكلك يضحك بجد",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.009 &lt; threshold 0.845"
+  },
+  {
+   "text": "إنت غبي ولا بتستعبط؟",
+   "result": "Toxic",
+   "detail": "MARBERTv2 score 0.970 ≥ threshold 0.845"
+  },
+  {
+   "text": "محدش مهتم بيك",
+   "result": "Toxic",
+   "detail": "MARBERTv2 score 0.954 ≥ threshold 0.845"
+  },
+  {
+   "text": "محتواك زبالة",
+   "result": "Toxic",
+   "detail": "MARBERTv2 score 0.985 ≥ threshold 0.845"
+  },
+  {
+   "text": "إنت شخص مستفز جدًا",
+   "result": "Toxic",
+   "detail": "MARBERTv2 score 0.971 ≥ threshold 0.845"
+  },
+  {
+   "text": "روح شوفلك حاجة مفيدة",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.017 &lt; threshold 0.845"
+  },
+  {
+   "text": "مفيش حد بيحبك",
+   "result": "Toxic",
+   "detail": "MARBERTv2 score 0.980 ≥ threshold 0.845"
+  },
+  {
+   "text": "إنت عبييييط",
+   "result": "Toxic",
+   "detail": "MARBERTv2 score 0.908 ≥ threshold 0.845"
+  },
+  {
+   "text": "إنت غ ب ي",
+   "result": "Toxic",
+   "detail": "MARBERTv2 score 0.965 ≥ threshold 0.845"
+  },
+  {
+   "text": "يا فاااااشل",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.440 &lt; threshold 0.845"
+  },
+  {
+   "text": "إنت غ.ب.ي",
+   "result": "Toxic",
+   "detail": "MARBERTv2 score 0.965 ≥ threshold 0.845"
+  },
+  {
+   "text": "بطل تنزل بقى",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.005 &lt; threshold 0.845"
+  },
+  {
+   "text": "إنت مقرف",
+   "result": "Toxic",
+   "detail": "MARBERTv2 score 0.990 ≥ threshold 0.845"
+  },
+  {
+   "text": "امسح الأكونت أحسن",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.029 &lt; threshold 0.845"
+  }
+ ],
+ "scene7": [
+  {
+   "text": "عاش، كمل ❤️",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.003 &lt; threshold 0.845"
+  },
+  {
+   "text": "بجد المحتوى جميل",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.005 &lt; threshold 0.845"
+  },
+  {
+   "text": "عندي اقتراح ممكن يحسن الفيديو",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.003 &lt; threshold 0.845"
+  },
+  {
+   "text": "مستني الفيديو الجاي",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.008 &lt; threshold 0.845"
+  },
+  {
+   "text": "أنا مختلف معاك بس بحترم رأيك",
+   "result": "Non-toxic",
+   "detail": "MARBERTv2 score 0.006 &lt; threshold 0.845"
+  }
+ ]
+}

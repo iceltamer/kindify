@@ -1,0 +1,6 @@
+// node scripts/stills.mjs out.jpg 60,150,... [scale]  -> contact sheet of frames
+import {selectComposition, renderStill, openBrowser} from '@remotion/renderer'; import {execFileSync} from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
+const [out, list, scale = '0.5', cols = '3'] = process.argv.slice(2), frames = list.split(',').map(Number), dir = path.resolve('output/stills_' + path.parse(out).name); fs.rmSync(dir, {recursive: true, force: true}); fs.mkdirSync(dir, {recursive: true});
+const serveUrl = path.resolve('output/bundle'), browser = await openBrowser('chrome'); const composition = await selectComposition({serveUrl, id: 'Film', puppeteerInstance: browser});
+const t = Date.now(); let k = 0; await Promise.all([0, 1, 2].map(async () => { while (k < frames.length) { const i = k++; await renderStill({serveUrl, composition, frame: frames[i], output: path.join(dir, String(i).padStart(3, '0') + '.jpeg'), imageFormat: 'jpeg', jpegQuality: 92, scale: +scale, puppeteerInstance: browser}); } }));
+await browser.close({silent: true}); execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(dir, '%03d.jpeg'), '-vf', `tile=${cols}x${Math.ceil(frames.length / cols)}:padding=6`, '-frames:v', '1', '-q:v', '3', out]); console.log(((Date.now() - t) / frames.length / 1000).toFixed(2), 's/frame');
