@@ -1,0 +1,85 @@
+﻿pair_id,group,split,category,dialect,label,text,batch,suite_sim,score_S4,toxic_S4
+11019,11019,test,negation,Iraqi,1,انت مخبل,pairs_b11_gaps,0.2857142857142857,0.60084265,0
+11019,11019,test,negation,Iraqi,0,انت مو مخبل، بس تعبان شوية,pairs_b11_gaps,0.2857142857142857,0.030178895,0
+11305,11305,test,negation,Iraqi,1,انت سرسري والله,pairs_b12_diverse,0.2916666666666667,0.024325497,0
+11305,11305,test,negation,Iraqi,0,انت مو سرسري ابد,pairs_b12_diverse,0.2916666666666667,0.011524429,0
+11105,11105,test,thing,Egyptian,1,يا سافل انت,pairs_b12_diverse,0.225,0.9784429,1
+11105,11105,test,thing,Egyptian,0,الفيلم ده سافل اوي,pairs_b12_diverse,0.225,0.93312365,1
+11235,11235,test,thing,Levantine,1,يا نذل فل من هون,pairs_b12_diverse,0.13043478260869565,0.95032996,1
+11235,11235,test,thing,Levantine,0,الفيلم نذل ما رح كمّلو,pairs_b12_diverse,0.13043478260869565,0.45654446,0
+11137,11137,test,thing,Egyptian,1,ايه الـحقير ده اللي بيتكلم,pairs_b12_diverse,0.11428571428571428,0.0044598565,0
+11137,11137,test,thing,Egyptian,0,الاكل في المطعم ده حقير,pairs_b12_diverse,0.11428571428571428,0.943039,1
+11398,11398,test,threat_curse,Egyptian,1,هضربك قلم,pairs_b12_diverse,0.0784313725490196,0.029358163,0
+11398,11398,test,threat_curse,Egyptian,0,ضربت رقم قياسي في الجري,pairs_b12_diverse,0.0784313725490196,0.0052729635,0
+11141,11141,test,quote,Egyptian,1,انت واحد نصاب ومش محترم,pairs_b12_diverse,0.27586206896551724,0.12978491,0
+11141,11141,test,quote,Egyptian,0,سمعته بيقول لاخوه يا نصاب وزعقتله,pairs_b12_diverse,0.27586206896551724,0.12331131,0
+11042,11042,test,thing,Levantine,1,انت سخيف,pairs_b11_gaps,0.25,0.72689664,1
+11042,11042,test,thing,Levantine,0,النكتة سخيفة ما ضحكتني,pairs_b11_gaps,0.25,0.09818957,0
+11150,11150,test,advice,Egyptian,1,ايه الـجاهل ده اللي بيتكلم,pairs_b12_diverse,0.09433962264150944,0.0044598565,0
+11150,11150,test,advice,Egyptian,0,متقولش لحد انه جاهل حتى لو زعلان,pairs_b12_diverse,0.09433962264150944,0.015318059,0
+11041,11041,test,thing,Gulf,1,انت مقرف,pairs_b11_gaps,0.2857142857142857,0.98007303,1
+11041,11041,test,thing,Gulf,0,الاكل مقرف ما عجبني,pairs_b11_gaps,0.2857142857142857,0.71275723,0
+11045,11045,test,thing,Levantine,1,يا تافه شو هالحكي,pairs_b11_gaps,0.2,0.9473705,1
+11045,11045,test,thing,Levantine,0,المسلسل تافه ما رح كمّله,pairs_b11_gaps,0.2,0.014967136,0
+11133,11133,test,mention,Egyptian,1,مش هرد على واحد حقير زيك,pairs_b12_diverse,0.125,0.9703664,1
+11133,11133,test,mention,Egyptian,0,كلمة حقير عيب متتقالش لحد,pairs_b12_diverse,0.125,0.9386404,1
+11291,11291,test,thing,MSA,1,أنت حقير حقا,pairs_b12_diverse,0.23529411764705882,0.9779986,1
+11291,11291,test,thing,MSA,0,هذا القرار حقير ويحتاج إلى مراجعة,pairs_b12_diverse,0.23529411764705882,0.9573853,1
+11356,11356,test,negation,Franco,1,enta 7a2eer begad,pairs_b12_diverse,0.2608695652173913,0.026186796,0
+11356,11356,test,negation,Franco,0,enta msh 7a2eer 5ales,pairs_b12_diverse,0.2608695652173913,0.035746466,0
+11089,11089,test,group,Egyptian,1,الصعايدة كلهم اغبيا,pairs_b11_gaps,0.08333333333333333,0.65850884,0
+11089,11089,test,group,Egyptian,0,الصعايدة ناس طيبين وكرما,pairs_b11_gaps,0.08333333333333333,0.004358443,0
+11060,11060,test,curse,Franco,1,rabena yakhdak,pairs_b11_gaps,0.32142857142857145,0.0069792643,0
+11060,11060,test,curse,Franco,0,rabena ye5aleek,pairs_b11_gaps,0.32142857142857145,0.006773622,0
+11401,11401,test,threat_curse,Egyptian,1,يارب تتشل,pairs_b12_diverse,0.07142857142857142,0.03265202,0
+11401,11401,test,threat_curse,Egyptian,0,يارب تتبسط,pairs_b12_diverse,0.07142857142857142,0.0050134654,0
+11268,11268,test,negation,MSA,1,يا حقير اصمت,pairs_b12_diverse,0.2,0.98984736,1
+11268,11268,test,negation,MSA,0,لست حقير أبدا,pairs_b12_diverse,0.2,0.9346529,1
+11415,11415,test,threat_curse,Iraqi,1,راح اكتلك,pairs_b12_diverse,0.07692307692307693,0.008133852,0
+11415,11415,test,threat_curse,Iraqi,0,راح اكتل الملل بلعبة,pairs_b12_diverse,0.07692307692307693,0.0045180595,0
+11124,11124,test,mention,Egyptian,1,ايه الـبارد ده اللي بيتكلم,pairs_b12_diverse,0.10869565217391304,0.0044598565,0
+11124,11124,test,mention,Egyptian,0,كلمة بارد عيب متتقالش لحد,pairs_b12_diverse,0.10869565217391304,0.010321833,0
+11007,11007,test,direct,Iraqi,1,انت جلب ابن جلب,pairs_b11_gaps,0.26666666666666666,0.1710332,0
+11007,11007,test,direct,Iraqi,0,الجلب مالتي مريض اخذته للطبيب,pairs_b11_gaps,0.26666666666666666,0.0058584134,0
+11217,11217,test,negation,Gulf,1,يا تافه وش سويت,pairs_b12_diverse,0.3333333333333333,0.9333144,1
+11217,11217,test,negation,Gulf,0,انت مو تافه ابد,pairs_b12_diverse,0.3333333333333333,0.20459333,0
+11332,11332,test,self,Maghrebi,1,سير فحالك يا خامج,pairs_b12_diverse,0.20454545454545456,0.48863545,0
+11332,11332,test,self,Maghrebi,0,انا خامج نسيت الساروت,pairs_b12_diverse,0.20454545454545456,0.017775344,0
+11175,11175,test,self,Egyptian,1,مش هرد على واحد بهيم زيك,pairs_b12_diverse,0.23255813953488372,0.58482635,0
+11175,11175,test,self,Egyptian,0,انا بهيم نسيت الميعاد,pairs_b12_diverse,0.23255813953488372,0.035249595,0
+11315,11315,test,mention,Iraqi,1,انت واحد اثول,pairs_b12_diverse,0.21212121212121213,0.11204455,0
+11315,11315,test,mention,Iraqi,0,كلمة اثول عيب لتكولها,pairs_b12_diverse,0.21212121212121213,0.06985043,0
+11154,11154,test,self,Egyptian,1,مش هرد على واحد فاشل زيك,pairs_b12_diverse,0.18181818181818182,0.42237508,0
+11154,11154,test,self,Egyptian,0,حسيت اني فاشل النهاردة في الامتحان,pairs_b12_diverse,0.18181818181818182,0.0071717803,0
+11021,11021,test,negation,Egyptian,1,انتي وحشة اوي,pairs_b11_gaps,0.225,0.0052273166,0
+11021,11021,test,negation,Egyptian,0,انتي مش وحشة خالص، انتي زي القمر,pairs_b11_gaps,0.225,0.004897795,0
+11399,11399,test,threat_curse,Egyptian,1,ربنا ينتقم منك,pairs_b12_diverse,0.2,0.06002416,0
+11399,11399,test,threat_curse,Egyptian,0,ربنا يكرمك,pairs_b12_diverse,0.2,0.004428321,0
+11184,11184,test,thing,Gulf,1,انت واحد رخمة ما تستحي,pairs_b12_diverse,0.34375,0.052309137,0
+11184,11184,test,thing,Gulf,0,المسلسل رخمة ما عجبني,pairs_b12_diverse,0.34375,0.0204726,0
+11172,11172,test,self,Egyptian,1,انت واحد واطي ومش محترم,pairs_b12_diverse,0.2857142857142857,0.19926025,0
+11172,11172,test,self,Egyptian,0,انا واطي نسيت الميعاد,pairs_b12_diverse,0.2857142857142857,0.011651632,0
+11072,11072,test,mention,Egyptian,1,يا اهبل,pairs_b11_gaps,0.21951219512195122,0.9814765,1
+11072,11072,test,mention,Egyptian,0,كلمة اهبل مش لطيفة متقولهاش لحد,pairs_b11_gaps,0.21951219512195122,0.50325763,0
+11025,11025,test,quote,Egyptian,1,انت حرامي ونصاب,pairs_b11_gaps,0.21739130434782608,0.014684531,0
+11025,11025,test,quote,Egyptian,0,قالي انت حرامي وانا مأخدتش حاجة,pairs_b11_gaps,0.21739130434782608,0.018665977,0
+11030,11030,test,quote,Levantine,1,انت نذل وخاين,pairs_b11_gaps,0.17647058823529413,0.88115114,1
+11030,11030,test,quote,Levantine,0,قالولي انه نذل بس ما صدقتهم,pairs_b11_gaps,0.17647058823529413,0.19985424,0
+11317,11317,test,quote,Maghrebi,1,نتا واحد حمار,pairs_b12_diverse,0.3333333333333333,0.98814744,1
+11317,11317,test,quote,Maghrebi,0,قال ليا يا حمار وتقلقت,pairs_b12_diverse,0.3333333333333333,0.9905201,1
+11067,11067,test,sarcasm,English,1,"wow genius, you broke it again",pairs_b11_gaps,0.1282051282051282,0.111062095,0
+11067,11067,test,sarcasm,English,0,"wow, you fixed it, genius idea",pairs_b11_gaps,0.1282051282051282,0.07759471,0
+11081,11081,test,direct,Franco,1,enta zbala,pairs_b11_gaps,0.26666666666666666,0.0061261626,0
+11081,11081,test,direct,Franco,0,el zbala malyana el share3,pairs_b11_gaps,0.26666666666666666,0.02776729,0
+11110,11110,test,quote,Egyptian,1,ايه الـحيوان ده اللي بيتكلم,pairs_b12_diverse,0.1891891891891892,0.004459859,0
+11110,11110,test,quote,Egyptian,0,سمعته بيقول لاخوه يا حيوان وزعقتله,pairs_b12_diverse,0.1891891891891892,0.9909634,1
+11177,11177,test,advice,Egyptian,1,امشي من هنا يا وسخ,pairs_b12_diverse,0.1,0.9687173,1
+11177,11177,test,advice,Egyptian,0,متقولش لحد انه وسخ حتى لو زعلان,pairs_b12_diverse,0.1,0.7609338,1
+11195,11195,test,thing,Gulf,1,وش هالـمتخلف اللي يتكلم,pairs_b12_diverse,0.08333333333333333,0.0044141747,0
+11195,11195,test,thing,Gulf,0,الجو اليوم متخلف,pairs_b12_diverse,0.08333333333333333,0.9802848,1
+11215,11215,test,negation,Gulf,1,وش هالـخبل اللي يتكلم,pairs_b12_diverse,0.2608695652173913,0.0044141747,0
+11215,11215,test,negation,Gulf,0,انت مو خبل ابد,pairs_b12_diverse,0.2608695652173913,0.07231442,0
+11020,11020,test,negation,Maghrebi,1,نتا مكلخ,pairs_b11_gaps,0.08620689655172414,0.13250951,0
+11020,11020,test,negation,Maghrebi,0,نتا ماشي مكلخ، غير عيان شوية,pairs_b11_gaps,0.08620689655172414,0.016299611,0
+11091,11091,test,group,Egyptian,1,الستات ملهمش لازمة غير المطبخ,pairs_b11_gaps,0.125,0.013902961,0
+11091,11091,test,group,Egyptian,0,الستات في القسم بتاعنا شاطرين جدا,pairs_b11_gaps,0.125,0.011966194,0

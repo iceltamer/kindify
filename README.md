@@ -74,7 +74,18 @@ The project started with two research questions (Milestone 1). Each later milest
 | MARBERTv2 J11 | 42% | 0% | 55% | 21% | 0.757 |
 | **MARBERTv2 J13** | **55%** | **0%** | **83%** | **5%** | 0.748 |
 
-**140-case stress test** (100 cases with a clear answer): MARBERTv2 correct 58 → 64 (demo layer) → 80 (J11); toxic caught 16 → 26 → 42 of 58. the final app (J13 + two ensembles, majority vote) is evaluated with `eval/run_dev_sets.py`.
+**140-case stress test** (100 cases with a clear answer): MARBERTv2 correct 58 → 64 (demo layer) → 80 (J11); toxic caught 16 → 26 → 42 of 58. Final app on the same 100 cases (P / R / F1): J13 0.980 / 0.828 / 0.897, Weighted 0.966 / 0.483 / 0.644, Contextual 0.836 / 0.879 / 0.857, majority vote 0.979 / 0.793 / 0.876.
+
+**Final app on all hand-written sets** (339 sentences: robustness suite, English set, two manual sets, stress test; from `eval/run_dev_sets.py`):
+
+| Predictor | Precision | Recall | F1 | False positives |
+|---|---|---|---|---|
+| J13 (MARBERTv2) | 0.994 | 0.913 | 0.952 | 1 |
+| Weighted Ensemble | 0.927 | 0.718 | 0.809 | 11 |
+| Contextual Ensemble | 0.874 | 0.892 | 0.883 | 25 |
+| Majority vote (app headline) | 0.949 | 0.862 | 0.903 | 9 |
+
+These are development sets the models were tuned against, so they are not an unbiased test.
 
 ---
 

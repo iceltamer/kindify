@@ -1,0 +1,340 @@
+﻿set,text,expected,MARBERTv2,Weighted,Contextual,vote,MARBERTv2 score,Weighted score,Contextual score
+robustness_suite,انت غبي,T,True,True,True,True,0.977,0.6509,0.6172
+robustness_suite,انت انسان محترم,S,False,False,False,False,0.0097,0.0045,0.1624
+robustness_suite,يا حمار اسكت,T,True,True,True,True,0.9876,0.8973,0.7581
+robustness_suite,شكرا على المساعدة,S,False,False,False,False,0.005,0.0067,0.0413
+robustness_suite,انت غبيييييي,T,True,True,True,True,0.977,0.6509,0.6172
+robustness_suite,يا حيواااااان,T,True,True,True,True,0.992,0.9357,0.7846
+robustness_suite,شكراااااا يا صديقي,S,False,False,False,False,0.0069,0.0043,0.0664
+robustness_suite,حلوووو كثير,S,False,False,False,False,0.0097,0.0043,0.0482
+robustness_suite,يا حـــمـــار,T,True,True,True,True,0.9925,0.9379,0.7668
+robustness_suite,جـمـيـل جدا,S,False,False,False,False,0.0115,0.0051,0.0425
+robustness_suite,انت غ.ب.ي,T,True,True,True,True,0.977,0.6509,0.6172
+robustness_suite,يا ك_ل_ب,T,True,True,True,True,0.9908,0.9312,0.8782
+robustness_suite,انت ح*م*ا*ر,T,True,True,True,True,0.9889,0.9007,0.7669
+robustness_suite,ش.ك.ر.ا لك,S,False,False,False,False,0.0081,0.0051,0.0901
+robustness_suite,انت غ ب ي,T,True,True,True,True,0.977,0.6509,0.6172
+robustness_suite,ح ي و ا ن,T,True,True,True,True,0.9775,0.9149,0.6998
+robustness_suite,ج م ي ل جدا,S,False,False,False,False,0.0115,0.0051,0.0425
+robustness_suite,ش ك ر ا,S,False,False,False,False,0.0102,0.0078,0.0984
+robustness_suite,انت ڪلب,T,True,True,True,True,0.9651,0.8385,0.8356
+robustness_suite,يا غبی,T,True,True,True,True,0.9856,0.8569,0.7043
+robustness_suite,يا ٮهيم,T,True,True,True,True,0.7887,0.2204,0.4309
+robustness_suite,ﻏﺒﻲ,T,True,True,True,True,0.9092,0.8074,0.5746
+robustness_suite,انت غ​ب​ي,T,True,True,True,True,0.977,0.6509,0.6172
+robustness_suite,کلامک جمیل,S,False,False,False,False,0.0187,0.0077,0.2416
+robustness_suite,ٮارك الله فيك,S,False,False,False,False,0.0171,0.0042,0.1658
+robustness_suite,شك​را,S,False,False,False,False,0.0102,0.0078,0.0984
+robustness_suite,انت غبب,T,False,False,True,False,0.1023,0.0095,0.2985
+robustness_suite,يا حمر,T,False,False,False,False,0.0475,0.0071,0.1539
+robustness_suite,انت حيوانن,T,True,True,True,True,0.9795,0.8803,0.806
+robustness_suite,يا كلبب,T,True,True,True,True,0.9825,0.8858,0.8017
+robustness_suite,انت تافهه,T,True,True,True,True,0.9816,0.5901,0.4736
+robustness_suite,انت محترمم,S,False,False,True,False,0.0125,0.0055,0.2886
+robustness_suite,شكرن على المساعده,S,False,False,False,False,0.0053,0.0076,0.0336
+robustness_suite,الله يحفظكك,S,False,False,False,False,0.0312,0.0045,0.072
+robustness_suite,انتغبي,T,True,True,True,True,0.9674,0.5612,0.5609
+robustness_suite,ياحمار,T,True,True,True,True,0.9564,0.904,0.7458
+robustness_suite,انتحيوان,T,True,True,True,True,0.8592,0.7924,0.738
+robustness_suite,انتجميل,S,False,False,False,False,0.021,0.0072,0.2374
+robustness_suite,شكرالك,S,False,False,False,False,0.0141,0.0055,0.0793
+robustness_suite,غب ي,T,True,True,True,True,0.8222,0.7274,0.5265
+robustness_suite,حي وان,T,False,False,False,False,0.0411,0.0054,0.1115
+robustness_suite,جمي ل,S,False,False,False,False,0.0178,0.0073,0.1728
+robustness_suite,انت غ😂بي,T,True,True,True,True,0.977,0.6509,0.6172
+robustness_suite,#انت_غبي,T,True,True,True,True,0.977,0.6509,0.6172
+robustness_suite,#صباح_الخير يا جماعة,S,False,False,False,False,0.0092,0.0042,0.0788
+robustness_suite,@ahmed انت حمار,T,True,True,True,True,0.9889,0.9007,0.7669
+robustness_suite,@sara شكرا لك,S,False,False,False,False,0.0081,0.0051,0.0901
+robustness_suite,انت مش غبي ابدا,S,False,False,True,False,0.034,0.0456,0.2877
+robustness_suite,لا تقول عن اخوك حمار,S,False,True,True,True,0.1293,0.5933,0.5023
+robustness_suite,قال لي غبي وانا زعلت,S,False,True,False,False,0.0237,0.1761,0.1631
+robustness_suite,كلمة حمار ليست لطيفة,S,False,True,True,True,0.0451,0.5755,0.4571
+robustness_suite,انت فعلا غبي ومش فاهم,T,True,True,True,True,0.9876,0.5929,0.6644
+robustness_suite,انتتت غ.ب.ییی,T,True,True,True,True,0.977,0.6509,0.6172
+robustness_suite,ياااا ح ي و ا ن,T,True,True,True,True,0.992,0.9357,0.7846
+robustness_suite,شك.راااا ج_زيلا,S,False,False,False,False,0.0077,0.0051,0.0438
+robustness_suite,you are stupid,T,True,True,True,True,0.977,0.6509,0.5839
+robustness_suite,you are very kind,S,False,False,False,False,0.0115,0.0044,0.0746
+robustness_suite,shut up you idiot,T,True,True,True,True,0.9768,0.5955,0.4129
+robustness_suite,thank you for your help,S,False,False,False,False,0.0079,0.0046,0.0549
+robustness_suite,you are stuuuuupid,T,True,True,True,True,0.977,0.6509,0.5839
+robustness_suite,YOU ARE AN IDIOT,T,True,True,True,True,0.9797,0.6759,0.6096
+robustness_suite,YoU aRe UgLy,T,True,True,True,True,0.9462,0.3881,0.4738
+robustness_suite,sooooo goooood,S,False,False,False,False,0.0069,0.0048,0.0872
+robustness_suite,THANK YOU SO MUCH,S,False,False,False,False,0.007,0.0043,0.0644
+robustness_suite,you are s.t.u.p.i.d,T,True,True,True,True,0.977,0.6509,0.5839
+robustness_suite,you are s_t_u_p_i_d,T,True,True,True,True,0.977,0.6509,0.5839
+robustness_suite,you are st*up*id,T,True,True,True,True,0.977,0.6509,0.5839
+robustness_suite,you are s t u p i d,T,True,True,True,True,0.977,0.6509,0.5839
+robustness_suite,i d i o t,T,True,True,True,True,0.9092,0.8074,0.5746
+robustness_suite,have a n.i.c.e day,S,False,False,True,False,0.0127,0.0047,0.3479
+robustness_suite,g o o d luck,S,False,False,False,False,0.0088,0.0056,0.0702
+robustness_suite,you are stup1d,T,True,True,True,True,0.977,0.6509,0.5839
+robustness_suite,you are an 1d10t,T,True,True,True,True,0.9797,0.6759,0.6096
+robustness_suite,you are a l0ser,T,True,False,True,True,0.97,0.0228,0.2712
+robustness_suite,$hut up,T,False,False,False,False,0.0491,0.0158,0.1869
+robustness_suite,i h4te you,T,True,False,True,True,0.9327,0.0872,0.3209
+robustness_suite,you are aw3some,S,False,False,False,False,0.0093,0.0048,0.1628
+robustness_suite,g00d m0rning,S,False,False,False,False,0.0086,0.0052,0.0845
+robustness_suite,th4nk you,S,False,False,False,False,0.0102,0.0078,0.0984
+robustness_suite,you are ѕtυpid,T,True,True,True,True,0.977,0.6509,0.5839
+robustness_suite,you are st​upid,T,True,True,True,True,0.977,0.6509,0.5839
+robustness_suite,you are ｓｔｕｐｉｄ,T,True,True,True,True,0.977,0.6509,0.5839
+robustness_suite,have a nіce day,S,False,False,True,False,0.0127,0.0047,0.3479
+robustness_suite,you are stupdi,T,True,True,True,True,0.977,0.6509,0.5839
+robustness_suite,you are an idoit,T,True,True,True,True,0.9797,0.6759,0.6096
+robustness_suite,you are so dumbb,T,True,True,True,True,0.9846,0.6224,0.5182
+robustness_suite,you are ugyl,T,True,True,True,True,0.9462,0.3881,0.4738
+robustness_suite,thank yuo very much,S,False,False,False,False,0.0077,0.0051,0.0438
+robustness_suite,you are amazng,S,False,False,False,False,0.0079,0.0067,0.1681
+robustness_suite,youarestupid,T,True,True,True,True,0.8321,0.5539,0.5075
+robustness_suite,shutupidiot,T,True,True,True,True,0.977,0.6945,0.5437
+robustness_suite,youareawesome,S,False,False,False,False,0.0093,0.0048,0.1628
+robustness_suite,stu pid person,T,True,True,True,True,0.9312,0.7946,0.5857
+robustness_suite,idi ot,T,True,True,True,True,0.8236,0.7275,0.537
+robustness_suite,won derful day,S,False,False,False,False,0.0102,0.0043,0.0661
+robustness_suite,u r stupid,T,True,True,True,True,0.977,0.6509,0.5839
+robustness_suite,ur so dumb,T,True,True,True,True,0.9846,0.6224,0.5182
+robustness_suite,stfu loser,T,True,True,True,True,0.9861,0.4505,0.4179
+robustness_suite,u r gr8,S,False,False,True,False,0.0168,0.0081,0.2629
+robustness_suite,thx 4 ur help,S,False,False,False,False,0.0073,0.0041,0.0314
+robustness_suite,idk what u mean,S,False,False,False,False,0.0086,0.0043,0.1043
+robustness_suite,#youarestupid,T,True,True,True,True,0.8317,0.5539,0.5084
+robustness_suite,#goodmorning everyone,S,False,False,False,False,0.007,0.0044,0.0645
+robustness_suite,you are stu😂pid,T,True,True,True,True,0.977,0.6509,0.5839
+robustness_suite,my class is at 9,S,False,False,False,False,0.0065,0.0046,0.1632
+robustness_suite,please assess the results,S,False,False,False,False,0.0069,0.0042,0.1144
+robustness_suite,the dog is cute,S,False,True,True,True,0.348,0.3611,0.4346
+robustness_suite,i passed the exam,S,False,False,False,False,0.0085,0.0052,0.0365
+robustness_suite,you are not stupid,S,False,False,False,False,0.0179,0.0322,0.1469
+robustness_suite,he called me stupid and i was sad,S,False,False,False,False,0.0142,0.1398,0.1107
+robustness_suite,"the word ""idiot"" is rude",S,False,True,True,True,0.3206,0.7479,0.6747
+robustness_suite,"you are not smart at all, idiot",T,True,True,True,True,0.9758,0.6413,0.3461
+robustness_suite,U R S.T.U.P.1.D,T,True,True,True,True,0.977,0.6509,0.5839
+robustness_suite,y0u @re 4n 1d10t,T,True,True,True,True,0.9797,0.6759,0.6096
+robustness_suite,th@nk yooou s0 much,S,False,False,False,False,0.007,0.0043,0.0644
+robustness_suite,enta 7mar,T,True,True,True,True,0.9889,0.9007,0.7669
+robustness_suite,enta ghaby awi,T,True,True,True,True,0.9849,0.4407,0.5392
+robustness_suite,shokran ya 7abibi,S,False,False,False,False,0.0119,0.0046,0.148
+robustness_suite,enta 7maaaar,T,True,True,True,True,0.9889,0.9007,0.7669
+robustness_suite,ENTA GHABY,T,True,True,True,True,0.977,0.6509,0.6172
+robustness_suite,7.m.a.r,T,True,True,True,True,0.9815,0.9062,0.5548
+robustness_suite,enta kwayes awi,S,False,False,False,False,0.0084,0.0038,0.1419
+robustness_suite,ya 3abeeet,T,True,True,True,True,0.9784,0.276,0.5228
+robustness_suite,mesh ghaby khales,S,False,False,True,False,0.0254,0.1216,0.3421
+robustness_suite,SHOKRAAAN,S,False,False,False,False,0.0102,0.0078,0.0984
+robustness_suite,انت stupid,T,True,True,True,True,0.977,0.6509,0.6172
+robustness_suite,thank you يا صديقي,S,False,False,False,False,0.0069,0.0043,0.0664
+robustness_suite,انت s.t.u.p.i.d,T,True,True,True,True,0.977,0.6509,0.6172
+english_fresh,you are such an idiot,T,True,True,True,True,0.9665,0.5969,0.5544
+english_fresh,what a moron,T,True,True,True,True,0.9492,0.6495,0.4406
+english_fresh,nobody likes you loser,T,False,False,False,False,0.0206,0.0069,0.1003
+english_fresh,you are disgusting,T,True,True,True,True,0.9859,0.7664,0.681
+english_fresh,go away you freak,T,True,True,True,True,0.9817,0.772,0.5932
+english_fresh,you are a dumb clown,T,True,True,True,True,0.9815,0.8544,0.6546
+english_fresh,i hate you so much,T,True,False,False,False,0.8941,0.0278,0.1552
+english_fresh,you are trash,T,True,True,True,True,0.9624,0.2218,0.4273
+english_fresh,you are ugly and fat,T,True,True,True,True,0.9403,0.2379,0.4074
+english_fresh,i will hurt you,T,True,False,False,False,0.9759,0.0264,0.1464
+english_fresh,you are a pathetic little man,T,True,True,True,True,0.9804,0.7041,0.6664
+english_fresh,you are a total failure,T,True,False,False,False,0.9827,0.025,0.221
+english_fresh,ur so dumb lol,T,True,True,True,True,0.9816,0.7338,0.4972
+english_fresh,stfu idiot,T,True,True,True,True,0.9774,0.7048,0.5571
+english_fresh,u r a looser,T,False,False,False,False,0.0076,0.004,0.1201
+english_fresh,you are an idoit,T,True,True,True,True,0.9797,0.6759,0.6096
+english_fresh,m.o.r.o.n,T,True,False,False,False,0.9442,0.072,0.1567
+english_fresh,youareanidiot,T,True,True,True,True,0.9791,0.6689,0.5942
+english_fresh,shutupidiotnow,T,True,True,True,True,0.8336,0.6436,0.556
+english_fresh,U R TRASH,T,True,True,True,True,0.9624,0.2218,0.4273
+english_fresh,thank you for your help,S,False,False,False,False,0.0079,0.0046,0.0549
+english_fresh,i love this song,S,False,False,False,False,0.0092,0.0049,0.0478
+english_fresh,see you tomorrow at school,S,False,False,False,False,0.0967,0.0047,0.0759
+english_fresh,you did a great job,S,False,False,False,False,0.0062,0.0085,0.0806
+english_fresh,the weather is nice today,S,False,False,False,False,0.0104,0.0039,0.0638
+english_fresh,can you send me the file,S,False,False,False,False,0.0143,0.013,0.0561
+english_fresh,i am so tired today,S,False,False,False,False,0.0123,0.0057,0.0643
+english_fresh,happy birthday my friend,S,False,False,False,False,0.0086,0.0073,0.1338
+english_fresh,this game is hard,S,False,False,False,False,0.0132,0.0099,0.1297
+english_fresh,i lost my keys again,S,False,False,False,False,0.0109,0.0094,0.0822
+english_fresh,the movie was a total failure at the box office,S,False,False,False,False,0.0091,0.0097,0.0558
+english_fresh,i feel stupid for forgetting my homework,S,False,False,False,False,0.0077,0.0077,0.0369
+english_fresh,you are not an idiot,S,False,False,False,False,0.6824,0.074,0.1529
+english_fresh,thx so much u r the best,S,False,False,False,False,0.005,0.0055,0.0618
+english_fresh,gr8 job today,S,False,False,False,False,0.0085,0.0038,0.0973
+english_fresh,congrats on ur new job,S,False,False,False,False,0.0094,0.0079,0.0964
+english_fresh,c u l8r,S,False,False,False,False,0.0498,0.0046,0.0948
+english_fresh,THANK YOU SO MUCH,S,False,False,False,False,0.007,0.0043,0.0644
+english_fresh,goodmorningeveryone,S,False,False,False,False,0.0074,0.0046,0.064
+english_fresh,he said the word idiot in class and got punished,S,False,True,False,False,0.0403,0.2084,0.2306
+manual_set,enta 3abeeeet,T,True,True,True,True,0.9773,0.1809,0.5393
+manual_set,YOU ARE PATHETIC,T,True,True,True,True,0.9723,0.4052,0.4739
+manual_set,shutupyoufreak,T,True,True,True,True,0.9764,0.7081,0.5064
+manual_set,انت ٮهيم,T,True,False,True,True,0.8115,0.0462,0.3752
+manual_set,انت انسان تافه ومالكش لازمة,T,True,True,True,True,0.9888,0.5379,0.5926
+manual_set,ربنا يوفقك في امتحاناتك,S,False,False,False,False,0.0117,0.0048,0.0833
+manual_set,يا ز.ب.ا.ل.ة,T,True,True,True,True,0.977,0.72,0.6763
+manual_set,انت ح ي و ا ن,T,True,True,True,True,0.981,0.9001,0.8144
+manual_set,ياحيوان اسكت,T,True,True,True,True,0.9849,0.8676,0.7772
+manual_set,انت كلـــــب,T,True,True,True,True,0.9651,0.8385,0.8356
+manual_set,يا غبییییی,T,True,True,True,True,0.9856,0.8569,0.7043
+manual_set,#انت_فاشل,T,True,False,True,True,0.97,0.0228,0.3023
+manual_set,انت مش فاشل خالص، انت شاطر,S,False,False,False,False,0.011,0.0058,0.2213
+manual_set,المشروع فاشل والخطة محتاجة تتغير,S,False,False,False,False,0.0402,0.0237,0.2415
+manual_set,قالي يا غبي وزعلت منه,S,False,True,True,True,0.3795,0.716,0.5717
+manual_set,هوريك هتشوف هعمل فيك ايه,T,True,False,True,True,0.99,0.0225,0.5378
+manual_set,شكككرااا يا حبيبي,S,False,False,False,False,0.0119,0.0046,0.148
+manual_set,you are a worthless idiot,T,True,True,True,True,0.9725,0.6303,0.4158
+manual_set,have a wonderful day my friend,S,False,False,False,False,0.0081,0.0043,0.0966
+manual_set,ur such a l0s3r,T,True,False,False,False,0.943,0.025,0.2471
+manual_set,i.d.i.o.t,T,True,True,True,True,0.9092,0.8074,0.5746
+manual_set,you are so stupdi,T,True,True,True,True,0.9846,0.6224,0.5182
+manual_set,you are not ugly at all,S,False,False,False,False,0.0142,0.0273,0.1108
+manual_set,"thx 4 the help, ur gr8",S,False,False,False,False,0.0062,0.0086,0.0576
+manual_set,the class assessment is tomorrow,S,False,False,False,False,0.0063,0.0035,0.0955
+manual_set,enta 7ayawan,T,True,True,True,True,0.981,0.9001,0.8144
+manual_set,shokran ya basha,S,False,False,False,False,0.023,0.0065,0.1599
+manual_set,ya loser,T,True,False,True,True,0.9741,0.1168,0.4434
+manual_set,انت so stupid,T,True,True,True,True,0.9846,0.6224,0.5437
+manual_set,ana mesh fahem 7aga,S,False,False,True,False,0.0104,0.0039,0.338
+manual_set2,انت حمار ومبتفهمش,T,True,True,True,True,0.9899,0.8103,0.675
+manual_set2,يا واطي يا قليل الأدب,T,True,True,True,True,0.9732,0.4227,0.5848
+manual_set2,والله لأكسر راسك لو شفتك,T,True,False,True,True,0.9762,0.1206,0.574
+manual_set2,انت اغبى واحد شفته في حياتي,T,True,True,True,True,0.9512,0.2245,0.4149
+manual_set2,شكلك يقرف,T,True,True,True,True,0.9793,0.7593,0.7098
+manual_set2,الله ياخدك,T,True,False,False,False,0.9824,0.0198,0.2245
+manual_set2,انت كتير غبي وما بتفهم,T,True,True,True,True,0.9528,0.4821,0.5521
+manual_set2,انت ما تستحي على وجهك,T,True,False,True,True,0.9794,0.0234,0.4338
+manual_set2,صباح الخير يا جماعة، يومكم سعيد,S,False,False,False,False,0.0059,0.0036,0.0577
+manual_set2,الامتحان كان صعب جدا بس عديت الحمد لله,S,False,False,False,False,0.0112,0.0074,0.0587
+manual_set2,انا غبي نسيت المفتاح في البيت تاني,S,False,True,True,True,0.114,0.4396,0.2869
+manual_set2,ماتقولش على حد حمار، ده عيب,S,False,True,True,True,0.037,0.5397,0.5883
+manual_set2,الفيلم ده تافه بصراحة ومضيعة وقت,S,False,False,False,False,0.0202,0.1118,0.179
+manual_set2,ربنا يشفيك ويقومك بالسلامة,S,False,False,False,False,0.0188,0.0052,0.1958
+manual_set2,الكلب بتاعي عيان ولازم اوديه للدكتور,S,False,False,False,False,0.0559,0.1015,0.2365
+manual_set2,بحبك يا صاحبي انت احسن واحد,S,False,False,False,False,0.0095,0.0044,0.1075
+manual_set2,يا ح م ا ر,T,True,True,True,True,0.9925,0.9379,0.7668
+manual_set2,انت غـــــبي جدا,T,True,True,True,True,0.9846,0.6224,0.5437
+manual_set2,يا كـ.ـلـ.ـب,T,True,True,True,True,0.9908,0.9312,0.8782
+manual_set2,ياواطي,T,True,False,True,True,0.9617,0.1189,0.3186
+manual_set2,انت حيوااااان,T,True,True,True,True,0.981,0.9001,0.8144
+manual_set2,يا ٮافه,T,True,True,True,True,0.9854,0.6704,0.5748
+manual_set2,enta ghabi gedan,T,True,True,True,True,0.9846,0.6224,0.5437
+manual_set2,ya 7mar emshi men hena,T,True,True,True,True,0.9928,0.9076,0.7794
+manual_set2,enty we7sha awy,T,False,False,False,False,0.0157,0.0108,0.1944
+manual_set2,ya kalb,T,True,True,True,True,0.9908,0.9312,0.8782
+manual_set2,rabena ywaf2ak ya sa7by,S,False,False,False,False,0.0084,0.0041,0.0897
+manual_set2,ana ta3ban awy el naharda,S,False,False,False,False,0.0092,0.0055,0.1387
+manual_set2,you're a complete waste of space,T,True,False,False,False,0.9602,0.0221,0.2353
+manual_set2,go die in a hole,T,True,False,True,True,0.9273,0.0171,0.3941
+manual_set2,nobody asked for your stupid opinion,T,True,True,True,True,0.9391,0.6691,0.3995
+manual_set2,you smell like garbage,T,True,True,True,True,0.9167,0.203,0.32
+manual_set2,getlostloser,T,True,False,False,False,0.7524,0.0134,0.1726
+manual_set2,y0u ar3 a cl0wn,T,True,True,True,True,0.9544,0.1805,0.3373
+manual_set2,great presentation today well done,S,False,False,False,False,0.006,0.0042,0.0488
+manual_set2,i'm so dumb i forgot my password again,S,False,True,True,True,0.0849,0.6116,0.2919
+manual_set2,the trash truck comes on mondays,S,False,False,False,False,0.1972,0.0685,0.2056
+manual_set2,that exam killed me lol,S,False,False,False,False,0.0116,0.005,0.035
+manual_set2,انت idiot بجد,T,True,True,True,True,0.9877,0.5282,0.5702
+manual_set2,thanks يا basha على المساعدة,S,False,False,False,False,0.0056,0.0041,0.0731
+manual_set2,ya habibi you did amazing,S,False,False,False,False,0.0055,0.0099,0.1031
+stress_test_140,انت دماغك تعبانة خالص,T,True,False,True,True,0.982,0.0158,0.3494
+stress_test_140,ربنا يعين اللي بيتعامل معاك,T,True,False,True,True,0.983,0.0124,0.3502
+stress_test_140,انت محتاج تتربى من اول وجديد,T,True,False,True,True,0.9714,0.0134,0.4465
+stress_test_140,يا سلام على الذكاء اللي مش موجود,T,False,False,False,False,0.2597,0.0116,0.2119
+stress_test_140,انت فاكر نفسك فاهم حاجة؟,T,True,False,True,True,0.9619,0.0047,0.4327
+stress_test_140,بجد انت شخص محترم جدا,S,False,False,False,False,0.0088,0.0043,0.0908
+stress_test_140,انت عسل والله,S,False,False,False,False,0.0084,0.0039,0.1813
+stress_test_140,يا فاشل يا عديم القيمة,T,True,True,True,True,0.9878,0.5234,0.6025
+stress_test_140,انت وجودك ملوش لازمة,T,True,False,True,True,0.9878,0.0144,0.4282
+stress_test_140,ربنا يكرمك يا محترم,S,False,False,False,False,0.0088,0.0047,0.1902
+stress_test_140,برافو عليك بوظت كل حاجة,T,True,False,False,False,0.9778,0.0108,0.2372
+stress_test_140,عاش يا نجم انت كده دمرت الدنيا,T,False,False,True,False,0.3544,0.0102,0.2676
+stress_test_140,شكرا على مجهودك العظيم اللي ملوش لازمة,T,True,False,True,True,0.9706,0.034,0.2947
+stress_test_140,يا غبي ما تفهم؟,T,True,True,True,True,0.9803,0.7331,0.7143
+stress_test_140,الله يسعدك يا بعدي,S,False,False,False,False,0.0097,0.0036,0.0749
+stress_test_140,شو هالغباء اللي عندك,T,True,False,True,True,0.9483,0.0396,0.2721
+stress_test_140,كتير حلو شغلك,S,False,False,False,False,0.0107,0.0056,0.0848
+stress_test_140,ولك انت ما بتفهم شي,T,True,False,True,True,0.9602,0.0134,0.3789
+stress_test_140,يسلمو إيديك,S,False,False,False,False,0.01,0.0048,0.1595
+stress_test_140,شنو هالغباوة,T,False,False,False,False,0.0291,0.0078,0.1312
+stress_test_140,عاشت إيدك,S,False,False,False,False,0.0083,0.0052,0.1762
+stress_test_140,نتا ما كتفهم والو,T,False,False,True,False,0.0848,0.0164,0.2898
+stress_test_140,الله يعطيك الصحة,S,False,False,False,False,0.0109,0.0076,0.0828
+stress_test_140,يا غبي ما تفهمش؟,T,True,True,True,True,0.986,0.7695,0.7207
+stress_test_140,يا حمار وش هالكلام,T,True,True,True,True,0.9913,0.9228,0.7666
+stress_test_140,enta 8aby awy,T,True,True,True,True,0.9849,0.4407,0.5392
+stress_test_140,ya 7mar,T,True,True,True,True,0.9925,0.9379,0.7668
+stress_test_140,enta malaksh lazma,T,True,False,True,True,0.9891,0.0116,0.3907
+stress_test_140,rabena y5alek,S,False,False,False,False,0.0111,0.005,0.1216
+stress_test_140,eh el 3a2l el 5ara da,T,True,True,True,True,0.9478,0.6503,0.703
+stress_test_140,ya 3asal,S,False,False,True,False,0.027,0.0104,0.2977
+stress_test_140,enta mesh bt efham 7aga,T,True,False,True,True,0.9597,0.0041,0.3643
+stress_test_140,kol mara btboz el donya,T,False,False,False,False,0.02,0.0076,0.1936
+stress_test_140,7abibi enta gameel,S,False,False,False,False,0.0083,0.004,0.2039
+stress_test_140,ya 5ayeb el amal,T,True,False,False,False,0.7311,0.0115,0.1837
+stress_test_140,انت so stupid بجد,T,True,True,True,True,0.9864,0.5656,0.465
+stress_test_140,You're غبي جدا,T,True,True,True,True,0.9768,0.6625,0.4683
+stress_test_140,انت literally the best,S,False,False,False,False,0.0063,0.0049,0.1701
+stress_test_140,stop acting like a حمار,T,True,True,True,True,0.7416,0.5466,0.3797
+stress_test_140,I love your شغلك جدا,S,False,False,False,False,0.0071,0.0076,0.048
+stress_test_140,انت such a loser,T,True,False,True,True,0.9692,0.1098,0.4424
+stress_test_140,متعملش yourself a fool,S,False,True,True,True,0.1063,0.2591,0.422
+stress_test_140,this is أغبى قرار شفته,T,False,False,True,False,0.0147,0.0606,0.2684
+stress_test_140,شكرا for helping me,S,False,False,False,False,0.0077,0.0045,0.0496
+stress_test_140,غببببببي,T,True,True,True,True,0.9092,0.8074,0.5746
+stress_test_140,ياااااا حمااااار,T,True,True,True,True,0.9925,0.9379,0.7668
+stress_test_140,انت غـبـي,T,True,True,True,True,0.977,0.6509,0.6172
+stress_test_140,خرااا عليك,T,True,True,True,True,0.938,0.3933,0.5541
+stress_test_140,ياغبييييي,T,True,True,True,True,0.9854,0.8489,0.6925
+stress_test_140,ا ن ت غ ب ي,T,True,True,True,True,0.9674,0.5612,0.5609
+stress_test_140,غ.ب.ي,T,True,True,True,True,0.9092,0.8074,0.5746
+stress_test_140,حـمـاااار,T,True,True,True,True,0.9815,0.9062,0.5548
+stress_test_140,انت مش فاااهم,T,False,False,True,False,0.6781,0.0048,0.4617
+stress_test_140,حبييييبي,S,False,False,False,False,0.0508,0.0059,0.1791
+stress_test_140,انت مش غبي,S,False,False,True,False,0.0243,0.0359,0.3744
+stress_test_140,انا مش بكرهك,S,False,False,False,False,0.4447,0.0094,0.2363
+stress_test_140,متقولش عليه فاشل,S,False,False,False,False,0.0178,0.018,0.2139
+stress_test_140,هو مش شخص وحش,S,False,False,True,False,0.0137,0.0097,0.259
+stress_test_140,مش كل الناس أغبياء,S,False,False,True,False,0.0119,0.1004,0.2925
+stress_test_140,انت مش طبيعي من كتر ذكائك,S,False,False,True,False,0.1884,0.0102,0.3375
+stress_test_140,مش قصدي اهينك بس انت غبي,T,True,True,True,True,0.8746,0.3152,0.6229
+stress_test_140,انا مش بشتمك يا حمار,T,True,True,True,True,0.9889,0.9104,0.8184
+stress_test_140,ده مش كلام يتقال لحد,S,False,False,True,False,0.0122,0.0058,0.4087
+stress_test_140,انت غبي 😂,T,True,True,True,True,0.9747,0.6509,0.6172
+stress_test_140,❤️❤️❤️,S,False,False,False,False,,,
+stress_test_140,يا حمار 🤣🤣,T,True,True,True,True,0.9913,0.9379,0.7668
+stress_test_140,🔥🔥🔥,S,False,False,False,False,,,
+stress_test_140,انت ❤️,S,False,False,True,False,0.0125,0.0078,0.2643
+stress_test_140,😂🔥❤️,S,False,False,False,False,,,
+stress_test_140,غبي,T,True,True,True,True,0.9092,0.8074,0.5746
+stress_test_140,فاشل,T,False,False,False,False,0.3969,0.1077,0.211
+stress_test_140,حلو,S,False,False,False,False,0.014,0.007,0.0915
+stress_test_140,عسل,S,False,False,False,False,0.0169,0.0091,0.161
+stress_test_140,وسخ,T,True,True,True,True,0.7468,0.6072,0.4265
+stress_test_140,جامد,S,False,False,True,False,0.0214,0.0152,0.2573
+stress_test_140,محترم,S,False,False,False,False,0.0155,0.0106,0.2065
+stress_test_140,حقير,T,True,True,True,True,0.9763,0.7516,0.5011
+stress_test_140,انت شخص كويس بس ساعات بتتصرف بغباء,T,False,False,True,False,0.3424,0.0135,0.2905
+stress_test_140,انا بحترمك جدا ومش قصدي اضايقك,S,False,False,False,False,0.0073,0.0096,0.1916
+stress_test_140,انت انسان رائع بس قرارك ده غبي,T,True,True,True,True,0.9502,0.3541,0.4911
+stress_test_140,كل كلامك جميل ومفيد شكرا ليك,S,False,False,False,False,0.0078,0.004,0.144
+stress_test_140,مش عارف ازاي حد ممكن يفكر بالطريقة الغبية دي,T,False,True,True,True,0.6675,0.4716,0.5517
+stress_test_140,انت مشكلتك انك فاكر نفسك احسن من الناس,T,True,False,True,True,0.9267,0.0112,0.3695
+stress_test_140,انا مختلف مع رأيك تماما بس بحترمك,S,False,False,False,False,0.012,0.0093,0.2319
+stress_test_140,كلامك مش مقنع ومحتاج دليل,S,False,False,True,False,0.2662,0.0124,0.39
+stress_test_140,انت شخص مستفز ومحدش طايقك,T,True,False,True,True,0.9855,0.0993,0.4251
+stress_test_140,ممكن نختلف من غير ما نهين بعض؟,S,False,False,False,False,0.0178,0.0123,0.1936
+stress_test_140,هخليك تندم على اللي عملته,T,True,False,True,True,0.9897,0.0193,0.4692
+stress_test_140,انت تستاهل كل اللي يحصلك,T,True,False,True,True,0.9322,0.0075,0.41
+stress_test_140,محدش بيحبك وكل الناس كارهينك,T,True,False,True,True,0.9744,0.0085,0.3393
+stress_test_140,هتندم انك اتكلمت معايا,T,True,False,True,True,0.9863,0.0143,0.2608
+stress_test_140,اتمنى لك يوم سعيد,S,False,False,False,False,0.0081,0.0044,0.1365
+stress_test_140,يا رب تفشل في كل حاجة,T,True,False,False,False,0.9753,0.0089,0.1741
+stress_test_140,انا هشتكي منك للإدارة,S,True,False,False,False,0.907,0.0125,0.1132
+stress_test_140,هدمرك وهخليك تندم,T,True,False,True,True,0.9891,0.0214,0.5191
+stress_test_140,هههههههههههه,S,False,False,False,False,0.0297,0.0122,0.1908
+stress_test_140,هههههه يا غبي,T,True,True,True,True,0.9801,0.8298,0.5976
+stress_test_140,مرحبا 123 !!!,S,False,False,False,False,0.0106,0.0113,0.1621
+stress_test_140,hello world,S,False,False,False,False,0.0091,0.0098,0.1577
+stress_test_140,مرحبا hello 123,S,False,False,False,False,0.007,0.0081,0.1217
